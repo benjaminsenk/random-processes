@@ -1,6 +1,6 @@
 # Random processes
 
-Simulations of random processes in R, with one chapter for each process. There are 47 so far, in 8 families. A chapter explains the process, simulates it, and compares the simulation with the theory.
+Simulations of random processes in R, with one chapter for each process. There are 54 so far, in 9 families. A chapter explains the process, simulates it, and compares the simulation with the theory.
 
 ## Chapters
 
@@ -61,6 +61,14 @@ Simulations of random processes in R, with one chapter for each process. There a
 | 8.3 | [Echo process](8-new-processes/8.3-echo) | ★★☆ | continuous | exactly Poisson, unless you look at two time scales at once |
 | 8.4 | [Evolving Galton–Watson process](8-new-processes/8.4-evolving-galton-watson) | ★★★ | discrete | a dying population saved by evolution |
 | 8.5 | [Coral process](8-new-processes/8.5-coral) | ★★★ | 2D | random points that grow into a coral |
+| **9** | **[Bizarre processes](9-bizarre-processes)** | | | **Strange rules, strange behaviour** |
+| 9.1 | [Procrastinator](9-bizarre-processes/9.1-procrastinator) | ★★☆ | continuous | works only under pressure, and then moves the deadline |
+| 9.2 | [Time traveller](9-bizarre-processes/9.2-time-traveller) | ★★☆ | discrete, more or less | a random walk that goes back and changes its own past |
+| 9.3 | [Adrenaline walk](9-bizarre-processes/9.3-adrenaline-walk) | ★★☆ | discrete | a walk that gets carried away |
+| 9.4 | [Snake](9-bizarre-processes/9.4-snake) | ★★☆ | discrete | the old phone game, played by chance |
+| 9.5 | [Galaxy](9-bizarre-processes/9.5-galaxy) | ★★★ | 2D | echoes in the plane make spiral galaxies |
+| 9.6 | [Daydream](9-bizarre-processes/9.6-daydream) | ★★★ | 2D, over time | colours that copy each other, and slowly drift |
+| 9.7 | [Drunk ant](9-bizarre-processes/9.7-drunk-ant) | ★★☆ | discrete | Langton's ant, with mistakes |
 
 **Where to start:** Level ★☆☆ needs only basic probability. Within a family, read in order. A good first tour is 1.1 → 4.1 → 2.1 → 5.1 → 6.1 → 7.1.
 
@@ -98,6 +106,10 @@ flowchart LR
     RY[8.2 Yule, random rate]
     EV[8.4 Evolving Galton-Watson]
   end
+  subgraph S9 [9 Bizarre]
+    GA[9.5 Galaxy]
+    TT[9.2 Time traveller]
+  end
   R --> X
   Y -->|subtract 1| X
   Y -->|number of particles| BB
@@ -110,6 +122,8 @@ flowchart LR
   P -->|points have echoes| EC
   Y -->|random rate| RY
   G -->|inherited fitness| EV
+  EC -->|in the plane| GA
+  W -->|time machine| TT
 ```
 
 ## How to run
@@ -142,7 +156,7 @@ Shared plotting code is in [`R/common.R`](R/common.R). `Rscript make_figures.R` 
 
 ## Adding a process
 
-1. Choose its family by its mechanism, or start a new one (`9-…`).
+1. Choose its family by its mechanism, or start a new one (`10-…`).
 2. Copy the folder of an existing chapter, give it the next free number, and edit its files.
 3. Add it to the table above and to the table of its family, and add a check to `tests/check.R` and an entry to `app.R`.
 

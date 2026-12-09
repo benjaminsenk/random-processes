@@ -420,5 +420,73 @@ check_mean("no pull: distance to the nearest of n random points", A, 1)
 p <- coral_points(500, 0.8)
 check("landed at 1/5 of the distance", max(abs(sqrt(p$dx^2 + p$dy^2) - 0.2 * p$arrival)) < 1e-9)
 
+cat("9.1 Procrastinator\n")
+for (e in c(0.7, 2)) {
+  p <- paths_of(function() procr_path(e, 1.5, 60))
+  check_continuous(paste("time left at t = 60, eagerness", e), vapply(p, procr_left, numeric(1), t = 60),
+                   function(x) pgamma(x, e + 1, 1 / 1.5))
+  check_continuous(paste("time left when work is done, eagerness", e), vapply(p, `[[`, numeric(1), "before_30"),
+                   function(x) pgamma(x, e, 1 / 1.5))
+}
+check_mean("work per unit of time",
+           vapply(p, function(q) length(q$done), numeric(1)) + 1 - vapply(p, procr_left, numeric(1), t = 60) / 1.5, 60 / 1.5)
+# Against the definition, in tiny time steps:
+left <- rep(1, 2000)
+for (s in 1:8000) {
+  work <- runif(2000) < pmin(1, 2 / left * 0.002)
+  left <- pmax(left - 0.002, 1e-6) + work * rexp(2000, 1)
+}
+check_continuous("step by step, from the definition", left, function(x) pgamma(x, 3, 1))
+
+cat("9.2 Time traveller\n")
+w <- travel_run(5000, 150, 0.1)
+check_law("date", w$date, function(x) pnbinom(x, 2, 0.1))
+check_law("position", w$position, function(x) travel_cdf(x, 0.1))
+
+cat("9.3 Adrenaline walk\n")
+a <- adren_steps(5000, 41, 1.3)
+check_law("length of step 41", (a$power[41, ] + 40) / 2, function(k) pbinom(k, 40, 0.5))
+check("rule: longer after the same direction, shorter after a turn",
+      max(abs(abs(a$step[2:41, 1] / a$step[1:40, 1]) -
+                  ifelse(sign(a$step[2:41, 1]) == sign(a$step[1:40, 1]), 1.3, 1 / 1.3))) < 1e-9)
+
+cat("9.4 Snake\n")
+h <- snake_head(200000, 1 / 3)
+size <- snake_lengths(h)
+for (k in c(3, 8, 15)) {
+  blocks <- colMeans(matrix(size[-1] > k, 2000))
+  check_mean(paste("P(length >", k, ") counts self-avoiding walks"), blocks, snake_tail(k))
+}
+cells <- paste(h[, 1], h[, 2])
+check("the body never overlaps, and one cell more would",
+      all(vapply(sample(1000:200000, 500), function(i) {
+        b <- cells[(i - size[i] + 1):i]
+        !anyDuplicated(b) && cells[i - size[i]] %in% b
+      }, TRUE)))
+
+cat("9.5 Galaxy\n")
+count <- function(b, x) replicate(4000, {
+  d <- galaxy_stars(60, 0.9, 1.3, 0.4)$d
+  sum(d > b & d <= x * b)
+})
+x <- count(0.5, 1.3)
+check_law("stars in a thin ring are Poisson", x, function(n) ppois(n, 60 / (1 - 0.9 / 1.69) * 0.25 * 0.69))
+x <- count(0.4, 2.2)
+check("variance / mean in a wide ring", abs(var(x) / mean(x) / galaxy_dispersion(2.2, 0.9, 1.3) - 1) < 0.09)
+
+cat("9.6 Daydream\n")
+v <- replicate(400, {
+  H <- dream_canvas(20, 60, 0.2)
+  mean(cos(H - H[c(2:20, 1), ]))
+})
+check_mean("similarity of neighbours", v, dream_correlation(20, 60, 0.2)[2, 1])
+
+cat("9.7 Drunk ant\n")
+a <- ant_run(13000, 0)
+check("sober: highway of period 104, shift (2, 2)",
+      all(abs(diff(a$x[12000:13000], 104)) == 2) && all(abs(diff(a$y[12000:13000], 104)) == 2))
+x <- replicate(1500, { a <- ant_run(200, 0.5, 501); a$x[201]^2 + a$y[201]^2 })
+check_mean("half of all turns wrong: mean square distance is n", x, 200)
+
 cat(if (failed == 0) "\nAll checks passed.\n" else paste0("\n", failed, " check(s) FAILED.\n"))
 if (failed > 0) quit(status = 1)

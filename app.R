@@ -339,6 +339,48 @@ chapter("8 New processes", "8.5 Coral",
        n = num("Points", 500, 4000, 4000, 500)),
   function(v) coral_draw(v$pull, v$n, n_sim = 3))
 
+chapter("9 Bizarre processes", "9.1 Procrastinator",
+  list(eagerness = num("Eagerness", 0.2, 5, 1, 0.2),
+       delay = num("Mean postponement", 0.5, 3, 1, 0.5),
+       t_max = num("Time horizon", 5, 60, 25, 5)),
+  function(v) procr_draw(v$eagerness, v$delay, v$t_max, n_sim = 2000))
+
+chapter("9 Bizarre processes", "9.2 Time traveller",
+  list(trip = num("Probability of a trip", 0.02, 0.3, 0.05, 0.01),
+       n = num("Steps", 50, 1000, 400, 50)),
+  function(v) travel_draw(v$trip, v$n, n_sim = 1500))
+
+chapter("9 Bizarre processes", "9.3 Adrenaline walk",
+  list(gain = num("Gain", 1, 2, 1.2, 0.05),
+       n = num("Steps", 50, 1000, 500, 50),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) adren_draw(v$gain, v$n, v$n_paths, n_sim = 2000))
+
+chapter("9 Bizarre processes", "9.4 Snake",
+  list(straight = num("Probability of going straight", 0, 0.95, 1 / 3, 0.01),
+       n = num("Steps", 5000, 50000, 50000, 5000)),
+  function(v) snake_draw(v$straight, v$n))
+
+chapter("9 Bizarre processes", "9.5 Galaxy",
+  list(originals = num("Original stars", 5, 100, 40, 5),
+       p = num("Probability of an echo", 0.5, 1, 0.98, 0.01),
+       ratio = num("Ratio", 1.02, 1.5, 1.05, 0.01),
+       twist = num("Twist", -0.5, 0.5, 0.15, 0.05),
+       core = num("Radius of the centre", 0.05, 1, 0.12, 0.01)),
+  function(v) galaxy_draw(v$originals, v$p, v$ratio, v$twist, v$core, n_sim = 1000))
+
+chapter("9 Bizarre processes", "9.6 Daydream",
+  list(drift = num("Drift", 0, 0.5, 0.06, 0.02),
+       n = num("Sweeps", 20, 400, 400, 20),
+       L = num("Canvas size", 40, 120, 100, 20)),
+  function(v) dream_draw(v$drift, v$n, v$L, n_sim = 2))
+
+chapter("9 Bizarre processes", "9.7 Drunk ant",
+  list(mistakes = num("Probability of a mistake", 0, 0.02, 0.001, 0.0005),
+       n = num("Steps", 1000, 20000, 15000, 1000),
+       n_paths = num("Paths drawn", 1, 50, 8, 1)),
+  function(v) ant_draw(v$mistakes, v$n, v$n_paths))
+
 # --- The app ------------------------------------------------------------------
 
 control_id <- function(key, name) paste(key, name, sep = "_")
