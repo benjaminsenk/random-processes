@@ -50,4 +50,4 @@ On a fine time grid, by adding independent $N(0, dt)$ increments. On the grid po
 **Try:** `drift <- 1; t_max <- 100`. In the long run the drift, of size $t$, beats the noise, of size $\sqrt{t}$.
 
 ---
-[← 5.6 SIR epidemic](../../5-markov-chains-and-urns/5.6-sir-epidemic) · [All chapters](../../README.md) · Next: [6.2 Brownian bridge →](../6.2-brownian-bridge)
+[← 5.7 Random Fibonacci sequence](../../5-markov-chains-and-urns/5.7-random-fibonacci) · [All chapters](../../README.md) · Next: [6.2 Brownian bridge →](../6.2-brownian-bridge)

@@ -51,4 +51,4 @@ In state $i$, draw the next state using row $i$ of the matrix.
 **Try:** `P <- "cycle"`. The probabilities never converge, and yet the shares of time are 1/3 each.
 
 ---
-[← 4.3 Random walk in 2D and 3D](../../4-random-walks/4.3-random-walk-2d-3d) · [All chapters](../../README.md) · Next: [5.2 Ehrenfest urn →](../5.2-ehrenfest-urn)
+[← 4.6 Undo walk](../../4-random-walks/4.6-undo-walk) · [All chapters](../../README.md) · Next: [5.2 Ehrenfest urn →](../5.2-ehrenfest-urn)

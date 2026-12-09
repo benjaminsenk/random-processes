@@ -1,6 +1,6 @@
 # 7. Spatial processes
 
-Random points, clusters and patterns in two and three dimensions.
+Random points, clusters and patterns, mostly in two and three dimensions.
 
 | | Process | Level | What it describes |
 |---|---|---|---|
@@ -9,5 +9,7 @@ Random points, clusters and patterns in two and three dimensions.
 | 7.3 | [Percolation](7.3-percolation) | ★★☆ | does water get through a porous stone? |
 | 7.4 | [Ising model](7.4-ising) | ★★★ | how a magnet works |
 | 7.5 | [Gaussian random field](7.5-gaussian-random-field) | ★★★ | random landscapes |
+| 7.6 | [Parking process](7.6-parking) | ★☆☆ | how full does a street get? |
+| 7.7 | [Abelian sandpile](7.7-sandpile) | ★★★ | avalanches of all sizes |
 
 [← All chapters](../README.md)

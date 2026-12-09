@@ -30,12 +30,12 @@ key <- function(pos, labels, cols, ...) {
   legend(pos, labels, col = cols, bty = "n", text.col = INK, cex = 0.95, ...)
 }
 
-# Staircase plot of several paths, with the expected value on top.
+# Staircase plot of several paths, with the expected value on top (if it is known).
 plot_paths <- function(paths, t_max, mean_fun, start = 0, log = "",
-                       main = "Sample paths", ylab = "count") {
+                       main = "Sample paths", ylab = "count", expected = TRUE) {
   ends <- counts_at(paths, t_max, start)
   plot(NULL, xlim = c(0, t_max), log = log, xlab = "time t", ylab = ylab,
-       ylim = c(start, max(ends, mean_fun(t_max), start + 1)), main = main)
+       ylim = c(start, max(ends, if (expected) mean_fun(t_max), start + 1)), main = main)
   for (p in paths) {
     p <- p[p <= t_max]
     n <- length(p)
@@ -43,6 +43,7 @@ plot_paths <- function(paths, t_max, mean_fun, start = 0, log = "",
           col = fade(BLUE, 0.45), lwd = 1.3)
   }
   tt <- seq(0, t_max, length.out = 200)
+  if (!expected) return(key("topleft", "simulated path", BLUE, lwd = 1.3))
   lines(tt, mean_fun(tt), col = ORANGE, lwd = 2.5)
   key("topleft", c("simulated path", "expected value"), c(BLUE, ORANGE),
       lwd = c(1.3, 2.5))

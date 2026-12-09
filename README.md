@@ -1,6 +1,6 @@
 # Random processes
 
-Simulations of random processes in R, with one chapter for each process. There are 33 so far, in 7 families. A chapter explains the process, simulates it, and compares the simulation with the theory.
+Simulations of random processes in R, with one chapter for each process. There are 47 so far, in 8 families. A chapter explains the process, simulates it, and compares the simulation with the theory.
 
 ## Chapters
 
@@ -13,18 +13,24 @@ Simulations of random processes in R, with one chapter for each process. There a
 | 1.4 | [Compound Poisson process](1-poisson-family/1.4-compound-poisson) | ★☆☆ | continuous | arrivals that each bring a random amount |
 | 1.5 | [Renewal process](1-poisson-family/1.5-renewal) | ★★☆ | continuous | arrivals with any waiting time between them |
 | 1.6 | [Hawkes process](1-poisson-family/1.6-hawkes) | ★★★ | continuous | arrivals that trigger more arrivals |
+| 1.7 | [Fractional Poisson process](1-poisson-family/1.7-fractional-poisson) | ★★★ | continuous | arrivals with extremely long pauses |
 | **2** | **[Branching family](2-branching-family)** | | | **Individuals that reproduce at random** |
 | 2.1 | [Galton–Watson process](2-branching-family/2.1-galton-watson) | ★☆☆ | discrete | a population, generation by generation |
 | 2.2 | [Yule process](2-branching-family/2.2-yule) | ★☆☆ | continuous | a population with births and no deaths |
 | 2.3 | [Birth–death process](2-branching-family/2.3-birth-death) | ★★☆ | continuous | a population with births and deaths |
 | 2.4 | [Kingman coalescent](2-branching-family/2.4-kingman-coalescent) | ★★☆ | continuous, backwards | family trees, followed back to a common ancestor |
+| 2.5 | [Luria–Delbrück process](2-branching-family/2.5-luria-delbruck) | ★★☆ | continuous | the experiment that showed mutations are random |
 | **3** | **[Bridges](3-bridges)** | | | **Processes that belong to several families** |
 | 3.1 | [Pascal process](3-bridges/3.1-pascal) | ★★★ | continuous | both a random Poisson process and a Yule process |
 | 3.2 | [Branching Brownian motion](3-bridges/3.2-branching-brownian-motion) | ★★★ | continuous | particles that multiply (Yule) and move (Brownian motion) |
+| 3.3 | [Telegraph process](3-bridges/3.3-telegraph) | ★★☆ | continuous | a motion with constant speed and random turns (Poisson) |
 | **4** | **[Random walks](4-random-walks)** | | | **One random step at a time** |
 | 4.1 | [Simple random walk](4-random-walks/4.1-simple-random-walk) | ★☆☆ | discrete | one step up or down at a time |
 | 4.2 | [Gambler's ruin](4-random-walks/4.2-gamblers-ruin) | ★☆☆ | discrete | a random walk between two absorbing walls |
 | 4.3 | [Random walk in 2D and 3D](4-random-walks/4.3-random-walk-2d-3d) | ★★☆ | discrete | a drunk man and a drunk bird |
+| 4.4 | [Elephant random walk](4-random-walks/4.4-elephant-walk) | ★★☆ | discrete | a walk that never forgets |
+| 4.5 | [Sinai's walk](4-random-walks/4.5-sinai-walk) | ★★★ | discrete | a walk in a random landscape |
+| 4.6 | [Undo walk](4-random-walks/4.6-undo-walk) | ★★☆ | discrete | a walk with an undo button |
 | **5** | **[Markov chains and urns](5-markov-chains-and-urns)** | | | **Random jumps between states** |
 | 5.1 | [Finite Markov chain](5-markov-chains-and-urns/5.1-markov-chain) | ★☆☆ | discrete | jumping between a few states, with no memory |
 | 5.2 | [Ehrenfest urn](5-markov-chains-and-urns/5.2-ehrenfest-urn) | ★☆☆ | discrete | why gas spreads out and never comes back |
@@ -32,6 +38,7 @@ Simulations of random processes in R, with one chapter for each process. There a
 | 5.4 | [Chinese restaurant process](5-markov-chains-and-urns/5.4-chinese-restaurant) | ★★☆ | discrete | random groups of random sizes |
 | 5.5 | [M/M/1 queue](5-markov-chains-and-urns/5.5-queue) | ★★☆ | continuous | customers waiting in line |
 | 5.6 | [SIR epidemic](5-markov-chains-and-urns/5.6-sir-epidemic) | ★★☆ | continuous | how a disease spreads and stops |
+| 5.7 | [Random Fibonacci sequence](5-markov-chains-and-urns/5.7-random-fibonacci) | ★★☆ | discrete | Fibonacci numbers with a coin toss for plus or minus |
 | **6** | **[Brownian family](6-brownian-family)** | | | **Continuous random motion** |
 | 6.1 | [Brownian motion](6-brownian-family/6.1-brownian-motion) | ★☆☆ | continuous | a random walk in continuous time |
 | 6.2 | [Brownian bridge](6-brownian-family/6.2-brownian-bridge) | ★★☆ | continuous | Brownian motion with both ends fixed |
@@ -46,6 +53,14 @@ Simulations of random processes in R, with one chapter for each process. There a
 | 7.3 | [Percolation](7-spatial/7.3-percolation) | ★★☆ | 2D | does water get through a porous stone? |
 | 7.4 | [Ising model](7-spatial/7.4-ising) | ★★★ | 2D, over time | how a magnet works |
 | 7.5 | [Gaussian random field](7-spatial/7.5-gaussian-random-field) | ★★★ | 2D | random landscapes |
+| 7.6 | [Parking process](7-spatial/7.6-parking) | ★☆☆ | 1D | how full does a street get? |
+| 7.7 | [Abelian sandpile](7-spatial/7.7-sandpile) | ★★★ | 2D, over time | avalanches of all sizes |
+| **8** | **[New processes](8-new-processes)** | | | **Our own experiments** |
+| 8.1 | [Habit process](8-new-processes/8.1-habit) | ★☆☆ | continuous | looks Poisson if you only check the waiting times |
+| 8.2 | [Yule process with random rate](8-new-processes/8.2-yule-random-rate) | ★★☆ | continuous | every path is finite, but the mean becomes infinite |
+| 8.3 | [Echo process](8-new-processes/8.3-echo) | ★★☆ | continuous | exactly Poisson, unless you look at two time scales at once |
+| 8.4 | [Evolving Galton–Watson process](8-new-processes/8.4-evolving-galton-watson) | ★★★ | discrete | a dying population saved by evolution |
+| 8.5 | [Coral process](8-new-processes/8.5-coral) | ★★★ | 2D | random points that grow into a coral |
 
 **Where to start:** Level ★☆☆ needs only basic probability. Within a family, read in order. A good first tour is 1.1 → 4.1 → 2.1 → 5.1 → 6.1 → 7.1.
 
@@ -78,6 +93,11 @@ flowchart LR
   subgraph S7 [7 Spatial]
     SP[7.1 Spatial Poisson]
   end
+  subgraph S8 [8 New]
+    EC[8.3 Echo]
+    RY[8.2 Yule, random rate]
+    EV[8.4 Evolving Galton-Watson]
+  end
   R --> X
   Y -->|subtract 1| X
   Y -->|number of particles| BB
@@ -87,6 +107,9 @@ flowchart LR
   P -->|space for time| SP
   G -->|family trees| HK
   BD -->|early phase| SI
+  P -->|points have echoes| EC
+  Y -->|random rate| RY
+  G -->|inherited fitness| EV
 ```
 
 ## How to run
@@ -119,7 +142,7 @@ Shared plotting code is in [`R/common.R`](R/common.R). `Rscript make_figures.R` 
 
 ## Adding a process
 
-1. Choose its family by its mechanism, or start a new one (`8-…`).
+1. Choose its family by its mechanism, or start a new one (`9-…`).
 2. Copy the folder of an existing chapter, give it the next free number, and edit its files.
 3. Add it to the table above and to the table of its family, and add a check to `tests/check.R` and an entry to `app.R`.
 

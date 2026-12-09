@@ -48,4 +48,4 @@ and this is solved for $f_1, f_2, \dots$ one by one.
 **Try:** `n <- 100000`. Seen from far away, the grid disappears and the picture looks like [Brownian motion](../../6-brownian-family/6.1-brownian-motion).
 
 ---
-[← 4.2 Gambler's ruin](../4.2-gamblers-ruin) · [All chapters](../../README.md) · Next: [5.1 Finite Markov chain →](../../5-markov-chains-and-urns/5.1-markov-chain)
+[← 4.2 Gambler's ruin](../4.2-gamblers-ruin) · [All chapters](../../README.md) · Next: [4.4 Elephant random walk →](../4.4-elephant-walk)

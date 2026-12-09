@@ -49,4 +49,4 @@ Draw the steps and add them up.
 **Try:** `p <- 0.55`. A small bias. The walk drifts up, and 10% of walks never return to 0.
 
 ---
-[← 3.2 Branching Brownian motion](../../3-bridges/3.2-branching-brownian-motion) · [All chapters](../../README.md) · Next: [4.2 Gambler's ruin →](../4.2-gamblers-ruin)
+[← 3.3 Telegraph process](../../3-bridges/3.3-telegraph) · [All chapters](../../README.md) · Next: [4.2 Gambler's ruin →](../4.2-gamblers-ruin)

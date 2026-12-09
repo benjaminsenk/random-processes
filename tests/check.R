@@ -295,5 +295,130 @@ f <- replicate(2000, { Z <- field_simulate(20, 0.15, 2); Z[c(1, 4)] })
 check_continuous("value at a point is normal", f[1, ], function(x) pnorm(x, 0, 2))
 check_mean("covariance at distance 3/20", f[1, ] * f[2, ], field_covariance(0.15, 0.15, 2))
 
+cat("1.7 Fractional Poisson\n")
+check_continuous("waiting times, beta = 1/2", fpp_waits(5000, 0.5, 1),
+                 function(t) 1 - 2 * exp(t + pnorm(-sqrt(2 * t), log.p = TRUE)))
+p <- paths_of(function() fpp_path(0.7, 1.5, 10))
+check_mean("E(N_3)", counts_at(p, 3), fpp_mean(3, 0.7, 1.5))
+check_mean("E(N_10)", counts_at(p, 10), fpp_mean(10, 0.7, 1.5))
+
+cat("2.5 Luria-Delbruck\n")
+x <- replicate(5000, ld_mutants(1.5))
+check_law("number of mutants", pmin(x, 60), function(n) ifelse(n >= 60, 1, pmf_cdf(ld_pmf(60, 1.5))(n)))
+x <- vapply(1:3000, function(i) length(ld_births(1)), numeric(1))
+check_law("a clone of age 1 is Yule", x, function(n) yule_cdf(n, 1, 1))
+
+cat("3.3 Telegraph\n")
+end <- vapply(paths_of(function() tele_path(2, 0.8, 2)), function(p) tail(p$x, 1), numeric(1))
+edge <- abs(end) > 4 - 1e-9
+check_mean("no turn at all", edge, exp(-1.6))
+grid <- seq(-4, 4, length.out = 4001)
+cum <- cumsum(tele_density(grid, 2, 2, 0.8)) * (grid[2] - grid[1])
+check("density adds up to 1", abs(cum[4001] + exp(-1.6) - 1) < 1e-3)
+check_continuous("position, given a turn", end[!edge], approxfun(grid, cum / cum[4001], rule = 2))
+check_mean("variance", end^2, tele_variance(2, 2, 0.8))
+
+cat("4.4 Elephant random walk\n")
+for (m in c(0.3, 0.9)) {
+  S <- elephant_paths(8000, 60, m)
+  check_mean(paste("E(S_60^2), memory", m), S[61, ]^2, elephant_variance(60, m)[60])
+  # Against the definition: pick one earlier step, and repeat or reverse it.
+  direct <- replicate(4000, {
+    s <- sample(c(-1, 1), 1)
+    for (k in 1:11) s <- c(s, s[sample.int(k, 1)] * if (runif(1) < m) 1 else -1)
+    sum(s)
+  })
+  check_mean(paste("E(S_12^2) by the definition, memory", m), direct^2, elephant_variance(12, m)[12])
+}
+
+cat("4.5 Sinai's walk\n")
+p <- sinai_environment(21, 0.8)
+won <- vapply(1:200, function(i) {           # from site 0 (column 11), until site 1 or 21
+  X <- sinai_paths(matrix(c(rep(0.5, 600), p, rep(0.5, 600)), 10, 1221, byrow = TRUE), 600)
+  mean(apply(X, 2, function(x) {
+    hit <- which(abs(x) == 10)
+    if (length(hit)) x[hit[1]] > 0 else NA
+  }), na.rm = TRUE)
+}, numeric(1))
+check_mean("right end before left end", won[is.finite(won)], sinai_reach_right(p, 11))
+
+cat("4.6 Undo walk\n")
+for (q in c(0.3, 0.5, 0.7)) {
+  X <- undo_paths(4000, 50, q)$X[51, ]
+  check_law(paste("X_50, undo =", q), X, function(x) undo_cdf(x, 50, q))
+}
+r <- 0.3 / 0.7                                 # long run: two-sided geometric
+z <- (1 - sqrt(1 - r^2)) / r
+check("long-run law, undo = 0.7", abs(undo_cdf(0, 1000, 0.7) - undo_cdf(-1, 1000, 0.7) - (1 - r) / sqrt(1 - r^2)) < 1e-6 &&
+        abs((undo_cdf(2, 1000, 0.7) - undo_cdf(1, 1000, 0.7)) * sqrt(1 - r^2) / (1 - r) - z^2) < 1e-6)
+
+cat("5.7 Random Fibonacci\n")
+l <- fib_logs(200, 3000, 0.5)
+g <- exp(mean((l[3000, ] - l[500, ]) / 2500, na.rm = TRUE))
+check("Viswanath's constant", abs(g - fib_viswanath) < 0.003, sprintf("(%.4f)", g))
+check("always plus: Fibonacci numbers", max(abs(exp(fib_logs(1, 10, 1)[, 1]) - c(1, 1, 2, 3, 5, 8, 13, 21, 34, 55))) < 1e-6)
+
+cat("7.6 Parking\n")
+th <- park_mean(30)
+for (l in c(2.5, 8)) check_mean(paste("cars on a street of length", l),
+                                replicate(5000, length(park_street(l))), th$M[which.min(abs(th$x - l))])
+check("Renyi's constant", abs((th$M[length(th$M)] - th$M[length(th$M) - 2000]) / 10 - park_constant) < 1e-3)
+check_continuous("gaps on a long street", diff(park_street(5000)) - 1,
+                 Vectorize(function(x) integrate(park_gap_density, 0, min(max(x, 0), 1))$value))
+x <- park_street(50)
+check("no overlaps, no room left", all(diff(x) >= 1) && all(diff(c(-1, x, 50)) < 2))
+
+cat("7.7 Sandpile\n")
+g <- sand_random(12, 1000)
+one <- matrix(0, 12, 12)
+for (j in rep(seq_along(g), g)) {
+  one[j] <- one[j] + 1
+  one <- sand_settle(one)$Z
+}
+check("the order of the grains does not matter", all(one == sand_settle(g)$Z))
+a <- sand_avalanches(12, 20000)$size
+blocks <- colMeans(matrix(a, 500))
+check_mean("mean avalanche size (Dhar)", blocks, sand_mean_size(12))
+
+cat("8.1 Habit process\n")
+w <- habit_waits(200000, 2, 0.6)
+check_continuous("waiting times are exponential", w[seq(1, 200000, by = 40)], function(x) pexp(x, 2))
+check("correlation of neighbours", abs(cor(w[-1], w[-200000]) - 0.6) < 0.02)
+x <- counts_at(paths_of(function() habit_path(1, 0.6, 2000), 2000), 2000)
+check("long-run variance / mean", abs(var(x) / 2000 / habit_dispersion(0.6) - 1) < 0.12, sprintf("(%.2f)", var(x) / 2000))
+
+cat("8.2 Yule with random rate\n")
+for (sh in c(1, 2.5)) check_law(paste("Y_0.8, shape", sh), pmin(ryule_at(4000, 0.8, sh, 2), 500),
+                                function(n) ifelse(n >= 500, 1, ifelse(n < 1, 0, 1 - ryule_tail(pmax(n, 0), 0.8, sh, 2))))
+check_law("Y_0.8 from full paths", pmin(1 + vapply(1:3000, function(i) length(ryule_path(0.8, 1, 2)), numeric(1)), 500),
+          function(n) ifelse(n >= 500, 1, 1 - ryule_tail(n, 0.8, 1, 2)))
+
+cat("8.3 Echo process\n")
+for (q in c(0.5, 1)) {
+  p <- paths_of(function() echo_path(1.5, q, 2, 9), 5000)
+  x <- counts_at(p, 9)
+  check_law(paste("N_9 is Polya-Aeppli, p =", q), x, pmf_cdf(echo_pmf(max(x) + 20, 9, 1.5, q, 2)))
+  w <- counts_at(p, 8) - counts_at(p, 4)
+  check_law(paste("window (4, 8] is Poisson, p =", q), w, function(n) ppois(n, 4 * echo_rate(1.5, q, 2)))
+  pr <- cor.test(counts_at(p, 5) - counts_at(p, 4), counts_at(p, 8) - counts_at(p, 5))$p.value
+  check(paste("no correlation inside (4, 8], p =", q), pr > 0.001, sprintf("(p = %.3f)", pr))
+  w <- counts_at(p, 9) - counts_at(p, 1.5)
+  check(paste("variance / mean in (1.5, 9], p =", q), abs(var(w) / mean(w) / echo_dispersion(6, q, 2) - 1) < 0.08)
+}
+
+cat("8.4 Evolving Galton-Watson\n")
+runs <- lapply(1:8000, function(i) evo_run(0.8, 0.3, 12)$size)
+alive <- vapply(runs, function(s) s[13] > 0, TRUE)
+check_mean("alive in generation 12", alive, evo_survival(0.8, 0.3, 12)[13])
+check_mean("mean of generation 3", vapply(runs, `[`, numeric(1), 4), evo_mean(3, 0.8, 0.3))
+check("no mutation: ordinary Galton-Watson",
+      max(abs(evo_survival(0.9, 0, 10) - (1 - gw_extinct_by(10, 0.9)))) < 1e-9)
+
+cat("8.5 Coral process\n")
+A <- vapply(1:20, function(i) mean((coral_points(1000, 0)$arrival * 2 * sqrt(0:999))[501:1000]), numeric(1))
+check_mean("no pull: distance to the nearest of n random points", A, 1)
+p <- coral_points(500, 0.8)
+check("landed at 1/5 of the distance", max(abs(sqrt(p$dx^2 + p$dy^2) - 0.2 * p$arrival)) < 1e-9)
+
 cat(if (failed == 0) "\nAll checks passed.\n" else paste0("\n", failed, " check(s) FAILED.\n"))
 if (failed > 0) quit(status = 1)

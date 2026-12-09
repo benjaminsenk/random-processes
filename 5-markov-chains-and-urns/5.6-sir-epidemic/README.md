@@ -46,4 +46,4 @@ With the Gillespie algorithm, as for the [birth–death process](../../2-branchi
 **Try:** `beta <- 1`. The critical case, R0 = 1. The two peaks are gone, and most outbreaks are small.
 
 ---
-[← 5.5 M/M/1 queue](../5.5-queue) · [All chapters](../../README.md) · Next: [6.1 Brownian motion →](../../6-brownian-family/6.1-brownian-motion)
+[← 5.5 M/M/1 queue](../5.5-queue) · [All chapters](../../README.md) · Next: [5.7 Random Fibonacci sequence →](../5.7-random-fibonacci)

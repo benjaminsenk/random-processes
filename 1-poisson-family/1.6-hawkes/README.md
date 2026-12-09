@@ -45,4 +45,4 @@ By thinning, as for the [inhomogeneous Poisson process](../1.3-inhomogeneous-poi
 **Try:** `alpha <- 0`. Nothing is triggered, and this is the ordinary Poisson process.
 
 ---
-[← 1.5 Renewal process](../1.5-renewal) · [All chapters](../../README.md) · Next: [2.1 Galton–Watson process →](../../2-branching-family/2.1-galton-watson)
+[← 1.5 Renewal process](../1.5-renewal) · [All chapters](../../README.md) · Next: [1.7 Fractional Poisson process →](../1.7-fractional-poisson)

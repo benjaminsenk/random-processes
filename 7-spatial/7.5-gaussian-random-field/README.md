@@ -43,4 +43,4 @@ The grid has 80 × 80 = 6400 points, so the covariance matrix has 41 million ent
 **Try:** `reach <- 0.03`. Many small hills.
 
 ---
-[← 7.4 Ising model](../7.4-ising) · [All chapters](../../README.md)
+[← 7.4 Ising model](../7.4-ising) · [All chapters](../../README.md) · Next: [7.6 Parking process →](../7.6-parking)

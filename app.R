@@ -68,6 +68,13 @@ chapter("1 Poisson family", "1.6 Hawkes",
        n_paths = num("Paths drawn", 1, 50, 20, 1)),
   function(v) hawkes_draw(v$mu, v$alpha, v$beta, v$t_max, v$n_paths, n_sim = 500))
 
+chapter("1 Poisson family", "1.7 Fractional Poisson",
+  list(beta = num("Beta", 0.3, 1, 0.7, 0.05),
+       lambda = num("Lambda", 0.2, 3, 1, 0.2),
+       t_max = num("Time horizon", 10, 100, 50, 10),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) fpp_draw(v$beta, v$lambda, v$t_max, v$n_paths, n_sim = 1000))
+
 chapter("2 Branching family", "2.1 Galton-Watson",
   list(m = num("Mean number of children", 0.1, 2, 1.3, 0.05),
        offspring = pick("Offspring distribution", "poisson", "geometric", "binary"),
@@ -96,6 +103,11 @@ chapter("2 Branching family", "2.4 Kingman coalescent",
        n_paths = num("Paths drawn", 1, 50, 20, 1)),
   function(v) kingman_draw(v$n, v$n_paths, n_sim = 3000))
 
+chapter("2 Branching family", "2.5 Luria-Delbruck",
+  list(m = num("Mutations per culture", 0.2, 8, 2, 0.2),
+       n_cultures = num("Cultures", 10, 100, 50, 10)),
+  function(v) ld_draw(v$m, v$n_cultures, n_sim = 2000))
+
 # The slider sets h(t_max), so that no clock can make the process explode.
 chapter("3 Bridges", "3.1 Pascal",
   list(clock = pick("Clock", "standard: h(t) = t" = "standard", "log: h(t) = log(1 + t)" = "log",
@@ -112,6 +124,13 @@ chapter("3 Bridges", "3.2 Branching BM",
        t_max = num("Time horizon", 2, 5, 5, 0.5),
        n_paths = num("Paths drawn", 1, 50, 15, 1)),
   function(v) bbm_draw(v$beta, v$t_max, v$n_paths, n_sim = 200))
+
+chapter("3 Bridges", "3.3 Telegraph",
+  list(speed = num("Speed", 0.5, 3, 1, 0.5),
+       flips = num("Turns per unit of time", 0.1, 5, 1, 0.1),
+       t_max = num("Time horizon", 1, 20, 5, 1),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) tele_draw(v$speed, v$flips, v$t_max, v$n_paths, n_sim = 3000))
 
 chapter("4 Random walks", "4.1 Simple walk",
   list(n = num("Steps", 10, 200, 100, 10),
@@ -130,6 +149,24 @@ chapter("4 Random walks", "4.3 Walk in 2D/3D",
   list(n = num("Steps", 500, 20000, 10000, 500),
        n_return = num("Steps in the right panel", 10, 100, 60, 10)),
   function(v) walkd_draw(v$n, v$n_return, n_sim = 2000))
+
+chapter("4 Random walks", "4.4 Elephant walk",
+  list(memory = num("Memory", 0, 1, 0.85, 0.05),
+       n = num("Steps", 100, 2000, 1000, 100),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) elephant_draw(v$memory, v$n, v$n_paths, n_sim = 2000))
+
+chapter("4 Random walks", "4.5 Sinai's walk",
+  list(strength = num("Roughness", 0, 2, 1, 0.1),
+       n = num("Steps", 500, 5000, 5000, 500),
+       n_paths = num("Paths drawn", 1, 50, 6, 1)),
+  function(v) sinai_draw(v$strength, v$n, v$n_paths, n_sim = 60))
+
+chapter("4 Random walks", "4.6 Undo walk",
+  list(undo = num("Undo probability", 0, 0.9, 0.5, 0.05),
+       n = num("Steps", 100, 1000, 1000, 100),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) undo_draw(v$undo, v$n, v$n_paths, n_sim = 1000))
 
 chapter("5 Markov chains and urns", "5.1 Markov chain",
   list(P = pick("Example", "weather", "cycle", "trap"),
@@ -172,6 +209,12 @@ chapter("5 Markov chains and urns", "5.6 SIR epidemic",
        gamma = num("Recovery rate", 0.5, 2, 1, 0.1),
        n_paths = num("Paths drawn", 1, 50, 30, 1)),
   function(v) sir_draw(v$N, v$I0, v$beta, v$gamma, v$n_paths, n_sim = 300))
+
+chapter("5 Markov chains and urns", "5.7 Random Fibonacci",
+  list(plus = num("Probability of plus", 0, 1, 0.5, 0.05),
+       n = num("Length", 50, 1000, 300, 50),
+       n_paths = num("Paths drawn", 1, 50, 10, 1)),
+  function(v) fib_draw(v$plus, v$n, v$n_paths, n_sim = 40))
 
 chapter("6 Brownian family", "6.1 Brownian motion",
   list(drift = num("Drift", -2, 2, 0, 0.1),
@@ -253,6 +296,48 @@ chapter("7 Spatial processes", "7.5 Random field",
   list(reach = num("Reach", 0.03, 0.2, 0.08, 0.01),
        sd = num("Height", 0.5, 3, 1, 0.5)),
   function(v) field_draw(v$reach, v$sd, n_sim = 50))
+
+chapter("7 Spatial processes", "7.6 Parking",
+  list(length = num("Length of the street", 5, 100, 40, 5)),
+  function(v) park_draw(v$length, n_sim = 80))
+
+chapter("7 Spatial processes", "7.7 Sandpile",
+  list(grains = num("Grains on one spot", 500, 20000, 10000, 500),
+       L = num("Grid size", 10, 40, 30, 5)),
+  function(v) sand_draw(v$grains, v$L, n_sim = 1500))
+
+chapter("8 New processes", "8.1 Habit",
+  list(rate = num("Rate", 0.2, 3, 1, 0.2),
+       habit = num("Habit", 0, 0.95, 0.8, 0.05),
+       t_max = num("Time horizon", 10, 100, 50, 10),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) habit_draw(v$rate, v$habit, v$t_max, v$n_paths, n_sim = 1000))
+
+chapter("8 New processes", "8.2 Yule, random rate",
+  list(shape = num("Shape", 0.5, 5, 1, 0.5),
+       rate = num("Rate", 0.5, 3, 1, 0.5),
+       horizon = num("Horizon / explosion time", 0.5, 2, 1.5, 0.1),
+       n_paths = num("Paths drawn", 1, 50, 30, 1)),
+  function(v) ryule_draw(v$shape, v$rate, v$horizon, v$n_paths, n_sim = 30000))
+
+chapter("8 New processes", "8.3 Echo",
+  list(rate = num("Rate of originals", 0.5, 5, 2, 0.5),
+       p = num("Probability of an echo", 0, 1, 0.9, 0.05),
+       ratio = num("Ratio", 1.2, 5, 2, 0.1),
+       t_max = num("Time horizon", 5, 40, 20, 5)),
+  function(v) echo_draw(v$rate, v$p, v$ratio, v$t_max, n_sim = 2000))
+
+chapter("8 New processes", "8.4 Evolving Galton-Watson",
+  list(m = num("Children of the first one", 0.5, 1.5, 0.9, 0.05),
+       mutation = num("Mutation", 0, 0.4, 0.1, 0.02),
+       n_gen = num("Generations", 10, 60, 50, 5),
+       n_paths = num("Paths drawn", 1, 50, 300, 1)),
+  function(v) evo_draw(v$m, v$mutation, v$n_gen, v$n_paths, n_sim = 1000))
+
+chapter("8 New processes", "8.5 Coral",
+  list(pull = num("Pull", 0, 0.99, 0.95, 0.01),
+       n = num("Points", 500, 4000, 4000, 500)),
+  function(v) coral_draw(v$pull, v$n, n_sim = 3))
 
 # --- The app ------------------------------------------------------------------
 

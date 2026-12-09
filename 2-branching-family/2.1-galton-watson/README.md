@@ -59,4 +59,4 @@ One generation at a time. Drawing every child separately would be slow for large
 **Try:** `m <- 1; n_gen <- 100`. The expected size stays at 1 forever, and yet almost every family is gone.
 
 ---
-[← 1.6 Hawkes process](../../1-poisson-family/1.6-hawkes) · [All chapters](../../README.md) · Next: [2.2 Yule process →](../2.2-yule)
+[← 1.7 Fractional Poisson process](../../1-poisson-family/1.7-fractional-poisson) · [All chapters](../../README.md) · Next: [2.2 Yule process →](../2.2-yule)

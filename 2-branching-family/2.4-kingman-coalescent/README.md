@@ -43,4 +43,4 @@ Draw the waiting times. At each one, pick two of the remaining lineages at rando
 **Try:** `n <- 40`. Twice as many people, but the age of the ancestor hardly changes.
 
 ---
-[← 2.3 Birth–death process](../2.3-birth-death) · [All chapters](../../README.md) · Next: [3.1 Pascal process →](../../3-bridges/3.1-pascal)
+[← 2.3 Birth–death process](../2.3-birth-death) · [All chapters](../../README.md) · Next: [2.5 Luria–Delbrück process →](../2.5-luria-delbruck)

@@ -10,5 +10,6 @@ The process jumps between states, and only the present state matters for the fut
 | 5.4 | [Chinese restaurant process](5.4-chinese-restaurant) | ★★☆ | random groups of random sizes |
 | 5.5 | [M/M/1 queue](5.5-queue) | ★★☆ | customers waiting in line |
 | 5.6 | [SIR epidemic](5.6-sir-epidemic) | ★★☆ | how a disease spreads and stops |
+| 5.7 | [Random Fibonacci sequence](5.7-random-fibonacci) | ★★☆ | Fibonacci numbers with a coin toss for plus or minus |
 
 [← All chapters](../README.md)

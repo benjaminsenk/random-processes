@@ -53,4 +53,4 @@ In small time steps `dt`. In a step, each particle is first replaced by a geomet
 **Try:** `beta <- 0.3`. Fewer splits: the front is slow, and single paths can be seen.
 
 ---
-[← 3.1 Pascal process](../3.1-pascal) · [All chapters](../../README.md) · Next: [4.1 Simple random walk →](../../4-random-walks/4.1-simple-random-walk)
+[← 3.1 Pascal process](../3.1-pascal) · [All chapters](../../README.md) · Next: [3.3 Telegraph process →](../3.3-telegraph)
