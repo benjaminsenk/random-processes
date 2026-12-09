@@ -81,4 +81,4 @@ The picture compares a single moment in time. [`tests/check.R`](../../tests/chec
 A note for readers of the paper: the line after equation (1.3) has a misprint. It should read $\xi_t(T) = 1 - (1 - F(t)) q = p + qF(t)$, with a plus.
 
 ---
-[← 2.2 Yule process](../../2-branching-family/2.2-yule) · [All chapters](../../README.md)
+[← 2.4 Kingman coalescent](../../2-branching-family/2.4-kingman-coalescent) · [All chapters](../../README.md) · Next: [3.2 Branching Brownian motion →](../3.2-branching-brownian-motion)

@@ -56,4 +56,4 @@ With $k$ individuals alive, the next birth comes after an $\mathrm{Exp}(\beta k)
 [1] F. T. Bruss, L. C. G. Rogers, *Pascal processes and their characterization*, Stochastic Processes and their Applications 37 (1991) 331–338. [doi:10.1016/0304-4149(91)90052-E](https://doi.org/10.1016/0304-4149%2891%2990052-E)
 
 ---
-[← 2.1 Galton–Watson process](../2.1-galton-watson) · [All chapters](../../README.md) · Next: [3.1 Pascal process →](../../3-bridges/3.1-pascal)
+[← 2.1 Galton–Watson process](../2.1-galton-watson) · [All chapters](../../README.md) · Next: [2.3 Birth–death process →](../2.3-birth-death)

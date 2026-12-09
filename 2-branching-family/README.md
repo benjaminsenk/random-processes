@@ -1,8 +1,12 @@
 # 2. Branching family
 
-Individuals reproduce independently of each other, and the process counts them.
+Individuals reproduce independently of each other, and the process follows the population.
 
-- [**2.1 Galton–Watson process**](2.1-galton-watson): discrete time. Each generation replaces the previous one.
-- [**2.2 Yule process**](2.2-yule): continuous time. Individuals give birth at random moments and never die.
+| | Process | Level | What it describes |
+|---|---|---|---|
+| 2.1 | [Galton–Watson process](2.1-galton-watson) | ★☆☆ | a population, generation by generation |
+| 2.2 | [Yule process](2.2-yule) | ★☆☆ | a population with births and no deaths |
+| 2.3 | [Birth–death process](2.3-birth-death) | ★★☆ | a population with births and deaths |
+| 2.4 | [Kingman coalescent](2.4-kingman-coalescent) | ★★☆ | family trees, followed back to a common ancestor |
 
 [← All chapters](../README.md)

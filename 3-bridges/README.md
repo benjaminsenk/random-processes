@@ -2,6 +2,9 @@
 
 Processes that can be built from more than one family.
 
-- [**3.1 Pascal process**](3.1-pascal): both a [random Poisson process](../1-poisson-family/1.2-random-poisson) and a [Yule process](../2-branching-family/2.2-yule).
+| | Process | Level | What it describes |
+|---|---|---|---|
+| 3.1 | [Pascal process](3.1-pascal) | ★★★ | both a random Poisson process and a Yule process |
+| 3.2 | [Branching Brownian motion](3.2-branching-brownian-motion) | ★★★ | particles that multiply (Yule) and move (Brownian motion) |
 
 [← All chapters](../README.md)

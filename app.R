@@ -5,89 +5,289 @@ library(shiny)
 source("R/common.R", local = TRUE)
 for (f in list.files(pattern = "^simulate\\.R$", recursive = TRUE)) source(f, local = TRUE)
 
-# One entry per chapter: its sliders (input ids start with the chapter key) and
-# how to draw it. `v("x")` is the current value of the slider "x".
-chapters <- list(
-  poisson = list(
-    part = "1 Poisson", title = "1.1 Poisson",
-    inputs = function(id) list(
-      sliderInput(id("lambda"), "Rate λ", 0.2, 10, 2, 0.1),
-      sliderInput(id("t_max"), "Time horizon", 1, 20, 10, 1)),
-    draw = function(v) poisson_draw(v("lambda"), v("t_max"), v("n_paths"), n_sim = 2000)),
+# --- How a chapter is described -----------------------------------------------
+# chapter(family, title, list of controls, how to draw). In the last part, v$x is
+# the current value of the control x.
 
-  mixed = list(
-    part = "1 Poisson", title = "1.2 Random Poisson",
-    inputs = function(id) list(
-      selectInput(id("clock"), "Clock", c("exponential: a(t) = e^t - 1" = "exponential",
-                                          "linear: a(t) = t" = "linear")),
-      sliderInput(id("shape"), "Shape of V", 0.5, 10, 1, 0.5),
-      sliderInput(id("rate"), "Rate of V", 0.5, 10, 1, 0.5),
-      sliderInput(id("t_max"), "Time horizon", 0.5, 5, 3, 0.5)),
-    draw = function(v) mixed_draw(v("t_max"), v("shape"), v("rate"), v("clock"),
-                                  v("n_paths"), n_sim = 2000)),
+num <- function(label, min, max, start, step) {
+  function(id) sliderInput(id, label, min, max, start, step)
+}
+pick <- function(label, ...) {
+  function(id) selectInput(id, label, c(...))
+}
+chapters <- list()
+chapter <- function(family, title, controls, draw) {
+  key <- paste0("ch", length(chapters) + 1)
+  chapters[[key]] <<- list(family = family, title = title, controls = controls, draw = draw)
+}
 
-  gw = list(
-    part = "2 Branching", title = "2.1 Galton–Watson",
-    inputs = function(id) list(
-      sliderInput(id("m"), "Mean number of children m", 0.1, 2, 1.3, 0.05),
-      selectInput(id("offspring"), "Offspring distribution", names(gw_offspring)),
-      sliderInput(id("z0"), "Ancestors", 1, 20, 1, 1),
-      sliderInput(id("n_gen"), "Generations", 2, 30, 15, 1)),
-    draw = function(v) gw_draw(v("m"), v("offspring"), v("z0"), v("n_gen"),
-                               v("n_paths"), n_sim = 2000)),
+# --- The chapters -------------------------------------------------------------
 
-  yule = list(
-    part = "2 Branching", title = "2.2 Yule",
-    inputs = function(id) list(
-      sliderInput(id("beta"), "Birth rate β", 0.1, 1.5, 1, 0.1),
-      sliderInput(id("y0"), "Initial population", 1, 10, 1, 1),
-      sliderInput(id("t_max"), "Time horizon", 1, 4, 4, 0.5)),
-    draw = function(v) yule_draw(v("beta"), v("t_max"), v("y0"), v("n_paths"), n_sim = 1000)),
+chapter("1 Poisson family", "1.1 Poisson",
+  list(lambda = num("Rate", 0.2, 10, 2, 0.1),
+       t_max = num("Time horizon", 1, 20, 10, 1),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) poisson_draw(v$lambda, v$t_max, v$n_paths, n_sim = 2000))
 
-  pascal = list(
-    part = "3 Bridges", title = "3.1 Pascal",
-    inputs = function(id) list(
-      selectInput(id("clock"), "Clock h", c("standard: h(t) = t" = "standard",
-                                            "log: h(t) = log(1 + t)" = "log",
-                                            "quadratic: h(t) = t^2" = "quadratic")),
-      # The slider is h(t_max), so that no clock can make the process explode.
-      sliderInput(id("h_max"), "Clock reading at the end, h(t)", 1, 5, 3, 0.25)),
-    draw = function(v) {
-      t_max <- round(pascal_clocks[[v("clock")]]$inv(v("h_max")), 2)
-      pascal_draw(v("clock"), t_max, round(t_max / 2, 2), v("n_paths"), n_sim = 1500)
-    })
-)
+chapter("1 Poisson family", "1.2 Random Poisson",
+  list(clock = pick("Clock", "exponential: a(t) = e^t - 1" = "exponential", "linear: a(t) = t" = "linear"),
+       shape = num("Shape of V", 0.5, 10, 1, 0.5),
+       rate = num("Rate of V", 0.5, 10, 1, 0.5),
+       t_max = num("Time horizon", 0.5, 5, 3, 0.5),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) mixed_draw(v$t_max, v$shape, v$rate, v$clock, v$n_paths, n_sim = 2000))
+
+chapter("1 Poisson family", "1.3 Inhomogeneous",
+  list(base = num("Average rate", 0.5, 10, 3, 0.5),
+       swing = num("Swing", 0, 1, 0.9, 0.1),
+       period = num("Period", 1, 20, 5, 1),
+       t_max = num("Time horizon", 1, 30, 15, 1),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) inhom_draw(v$base, v$swing, v$period, v$t_max, v$n_paths, n_sim = 2000))
+
+chapter("1 Poisson family", "1.4 Compound",
+  list(lambda = num("Rate of jumps", 0.2, 10, 2, 0.2),
+       jump = pick("Jumps", "exponential", "normal"),
+       size = num("Mean jump", 0.5, 5, 1, 0.5),
+       t_max = num("Time horizon", 1, 20, 10, 1),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) compound_draw(v$lambda, v$jump, v$size, v$t_max, v$n_paths, n_sim = 2000))
+
+chapter("1 Poisson family", "1.5 Renewal",
+  list(shape = num("Shape", 0.3, 20, 5, 0.1),
+       mean = num("Mean waiting time", 0.5, 3, 1, 0.5),
+       t_max = num("Time horizon", 5, 50, 20, 5),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) renewal_draw(v$shape, v$mean, v$t_max, v$n_paths, n_sim = 2000))
+
+chapter("1 Poisson family", "1.6 Hawkes",
+  list(mu = num("Base rate", 0.1, 2, 0.5, 0.1),
+       alpha = num("Triggered per point", 0, 0.9, 0.7, 0.05),
+       beta = num("Fading", 0.5, 5, 2, 0.5),
+       t_max = num("Time horizon", 5, 50, 30, 5),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) hawkes_draw(v$mu, v$alpha, v$beta, v$t_max, v$n_paths, n_sim = 500))
+
+chapter("2 Branching family", "2.1 Galton-Watson",
+  list(m = num("Mean number of children", 0.1, 2, 1.3, 0.05),
+       offspring = pick("Offspring distribution", "poisson", "geometric", "binary"),
+       z0 = num("Ancestors", 1, 20, 1, 1),
+       n_gen = num("Generations", 2, 30, 15, 1),
+       n_paths = num("Paths drawn", 1, 50, 30, 1)),
+  function(v) gw_draw(v$m, v$offspring, v$z0, v$n_gen, v$n_paths, n_sim = 2000))
+
+chapter("2 Branching family", "2.2 Yule",
+  list(beta = num("Birth rate", 0.1, 1.5, 1, 0.1),
+       y0 = num("Initial population", 1, 10, 1, 1),
+       t_max = num("Time horizon", 1, 4, 4, 0.5),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) yule_draw(v$beta, v$t_max, v$y0, v$n_paths, n_sim = 1000))
+
+chapter("2 Branching family", "2.3 Birth-death",
+  list(birth = num("Birth rate", 0.1, 1, 1, 0.1),
+       death = num("Death rate", 0.2, 2, 0.8, 0.1),
+       x0 = num("Initial population", 1, 10, 3, 1),
+       t_max = num("Time horizon", 1, 6, 6, 0.5),
+       n_paths = num("Paths drawn", 1, 50, 30, 1)),
+  function(v) bd_draw(v$birth, v$death, v$x0, v$t_max, v$n_paths, n_sim = 500))
+
+chapter("2 Branching family", "2.4 Kingman coalescent",
+  list(n = num("Individuals", 2, 40, 20, 1),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) kingman_draw(v$n, v$n_paths, n_sim = 3000))
+
+# The slider sets h(t_max), so that no clock can make the process explode.
+chapter("3 Bridges", "3.1 Pascal",
+  list(clock = pick("Clock", "standard: h(t) = t" = "standard", "log: h(t) = log(1 + t)" = "log",
+                    "quadratic: h(t) = t^2" = "quadratic"),
+       h_max = num("Clock reading at the end, h(t)", 1, 5, 3, 0.25),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) {
+    t_max <- round(pascal_clocks[[v$clock]]$inv(v$h_max), 2)
+    pascal_draw(v$clock, t_max, round(t_max / 2, 2), v$n_paths, n_sim = 1500)
+  })
+
+chapter("3 Bridges", "3.2 Branching BM",
+  list(beta = num("Splitting rate", 0.2, 1.2, 1, 0.1),
+       t_max = num("Time horizon", 2, 5, 5, 0.5),
+       n_paths = num("Paths drawn", 1, 50, 15, 1)),
+  function(v) bbm_draw(v$beta, v$t_max, v$n_paths, n_sim = 200))
+
+chapter("4 Random walks", "4.1 Simple walk",
+  list(n = num("Steps", 10, 200, 100, 10),
+       p = num("Probability up", 0.1, 0.9, 0.5, 0.05),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) walk_draw(v$n, v$p, v$n_paths, n_sim = 2000))
+
+chapter("4 Random walks", "4.2 Gambler's ruin",
+  list(start = num("Starting capital", 1, 29, 10, 1),
+       target = num("Target", 5, 30, 20, 1),
+       p = num("Probability of winning a round", 0.3, 0.7, 0.48, 0.01),
+       n_paths = num("Paths drawn", 1, 50, 10, 1)),
+  function(v) ruin_draw(v$start, v$target, v$p, v$n_paths, n_sim = 200))
+
+chapter("4 Random walks", "4.3 Walk in 2D/3D",
+  list(n = num("Steps", 500, 20000, 10000, 500),
+       n_return = num("Steps in the right panel", 10, 100, 60, 10)),
+  function(v) walkd_draw(v$n, v$n_return, n_sim = 2000))
+
+chapter("5 Markov chains and urns", "5.1 Markov chain",
+  list(P = pick("Example", "weather", "cycle", "trap"),
+       start = num("Starting state", 1, 3, 1, 1),
+       n = num("Steps", 5, 60, 30, 5)),
+  function(v) mc_draw(v$P, v$start, v$n, n_sim = 2000))
+
+chapter("5 Markov chains and urns", "5.2 Ehrenfest urn",
+  list(N = num("Balls", 4, 60, 30, 2),
+       x0 = num("In the left urn at the start", 0, 60, 30, 1),
+       n = num("Steps", 20, 400, 150, 20),
+       n_paths = num("Paths drawn", 1, 50, 15, 1)),
+  function(v) ehrenfest_draw(v$N, v$x0, v$n, v$n_paths))
+
+chapter("5 Markov chains and urns", "5.3 Polya urn",
+  list(red = num("Red balls", 1, 20, 1, 1),
+       blue = num("Blue balls", 1, 20, 1, 1),
+       add = num("Added each time", 1, 20, 1, 1),
+       n = num("Draws", 20, 500, 300, 20),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) polya_draw(v$red, v$blue, v$add, v$n, v$n_paths, n_sim = 2000))
+
+chapter("5 Markov chains and urns", "5.4 Chinese restaurant",
+  list(theta = num("Theta", 0.2, 20, 3, 0.2),
+       n = num("Customers", 10, 400, 200, 10),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) crp_draw(v$theta, v$n, v$n_paths, n_sim = 2000))
+
+chapter("5 Markov chains and urns", "5.5 Queue",
+  list(arrival = num("Arrival rate", 0.1, 1.2, 0.6, 0.05),
+       service = num("Service rate", 0.5, 1.5, 1, 0.05),
+       t_max = num("Time horizon", 20, 200, 100, 20),
+       n_paths = num("Paths drawn", 1, 50, 5, 1)),
+  function(v) queue_draw(v$arrival, v$service, v$t_max, v$n_paths, n_sim = 1000))
+
+chapter("5 Markov chains and urns", "5.6 SIR epidemic",
+  list(N = num("Population", 20, 300, 200, 20),
+       I0 = num("Infected at the start", 1, 10, 2, 1),
+       beta = num("Infection rate", 0.2, 5, 2, 0.1),
+       gamma = num("Recovery rate", 0.5, 2, 1, 0.1),
+       n_paths = num("Paths drawn", 1, 50, 30, 1)),
+  function(v) sir_draw(v$N, v$I0, v$beta, v$gamma, v$n_paths, n_sim = 300))
+
+chapter("6 Brownian family", "6.1 Brownian motion",
+  list(drift = num("Drift", -2, 2, 0, 0.1),
+       sigma = num("Volatility", 0.2, 3, 1, 0.1),
+       t_max = num("Time horizon", 1, 10, 1, 1),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) bm_draw(v$drift, v$sigma, v$t_max, v$n_paths, n_sim = 1000))
+
+chapter("6 Brownian family", "6.2 Brownian bridge",
+  list(a = num("Start", -3, 3, 0, 0.5),
+       b = num("End", -3, 3, 0, 0.5),
+       sigma = num("Volatility", 0.2, 3, 1, 0.1),
+       t_max = num("Time horizon", 1, 10, 1, 1),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) bridge_draw(v$a, v$b, v$sigma, v$t_max, v$n_paths, n_sim = 1000))
+
+chapter("6 Brownian family", "6.3 Geometric BM",
+  list(s0 = num("Starting value", 10, 200, 100, 10),
+       mu = num("Growth of the mean", -0.2, 0.3, 0.05, 0.01),
+       sigma = num("Volatility", 0.05, 1, 0.5, 0.05),
+       t_max = num("Time horizon", 1, 20, 10, 1),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) gbm_draw(v$s0, v$mu, v$sigma, v$t_max, v$n_paths, n_sim = 1500))
+
+chapter("6 Brownian family", "6.4 Ornstein-Uhlenbeck",
+  list(x0 = num("Start", -5, 5, 4, 0.5),
+       level = num("Level", -5, 5, 0, 0.5),
+       pull = num("Pull", 0.1, 5, 1, 0.1),
+       sigma = num("Volatility", 0.1, 3, 1, 0.1),
+       t_max = num("Time horizon", 1, 20, 6, 1),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) ou_draw(v$x0, v$level, v$pull, v$sigma, v$t_max, v$n_paths, n_sim = 2000))
+
+chapter("6 Brownian family", "6.5 Cox-Ingersoll-Ross",
+  list(x0 = num("Start", 0.1, 5, 3, 0.1),
+       level = num("Level", 0.2, 3, 1, 0.1),
+       pull = num("Pull", 0.2, 3, 1, 0.1),
+       sigma = num("Volatility", 0.2, 2, 0.8, 0.1),
+       t_max = num("Time horizon", 1, 20, 6, 1),
+       t_early = num("Time in the middle panel", 0.1, 2, 0.5, 0.1),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+    function(v) cir_draw(v$x0, v$level, v$pull, v$sigma, v$t_max, v$t_early, v$n_paths, n_sim =
+                        2000))
+
+chapter("6 Brownian family", "6.6 Fractional BM",
+  list(H = num("H", 0.05, 0.95, 0.75, 0.05),
+       t_max = num("Time horizon", 1, 10, 1, 1),
+       n_paths = num("Paths drawn", 1, 50, 20, 1)),
+  function(v) fbm_draw(v$H, v$t_max, v$n_paths, n_sim = 1000))
+
+chapter("6 Brownian family", "6.7 Stable Levy",
+  list(alpha = num("Alpha", 0.5, 2, 1.5, 0.05),
+       t_max = num("Time horizon", 1, 10, 1, 1),
+       n_paths = num("Paths drawn", 1, 50, 5, 1)),
+  function(v) stable_draw(v$alpha, v$t_max, v$n_paths, n_sim = 50000))
+
+chapter("7 Spatial processes", "7.1 Spatial Poisson",
+  list(intensity = num("Mean number of points", 10, 500, 200, 10)),
+  function(v) spois_draw(v$intensity, n_sim = 25))
+
+chapter("7 Spatial processes", "7.2 Thomas cluster",
+  list(parents = num("Clusters", 1, 30, 15, 1),
+       children = num("Points per cluster", 1, 20, 12, 1),
+       spread = num("Size of a cluster", 0.01, 0.1, 0.03, 0.005)),
+  function(v) thomas_draw(v$parents, v$children, v$spread, n_sim = 25))
+
+chapter("7 Spatial processes", "7.3 Percolation",
+  list(p = num("p", 0.05, 0.95, 0.6, 0.01),
+       L = num("Grid size", 10, 80, 60, 10)),
+  function(v) perc_draw(v$p, v$L, n_sim = 20))
+
+chapter("7 Spatial processes", "7.4 Ising",
+  list(temperature = num("Temperature", 0.5, 5, 2.2, 0.05),
+       L = num("Grid size", 16, 96, 64, 16),
+       n_sweeps = num("Sweeps", 20, 600, 300, 20)),
+  function(v) ising_draw(v$temperature, v$L, v$n_sweeps, n_sim = 80))
+
+chapter("7 Spatial processes", "7.5 Random field",
+  list(reach = num("Reach", 0.03, 0.2, 0.08, 0.01),
+       sd = num("Height", 0.5, 3, 1, 0.5)),
+  function(v) field_draw(v$reach, v$sd, n_sim = 50))
+
+# --- The app ------------------------------------------------------------------
+
+control_id <- function(key, name) paste(key, name, sep = "_")
 
 chapter_tab <- function(key) {
   ch <- chapters[[key]]
-  id <- function(x) paste(key, x, sep = "_")
-  tabPanel(ch$title, value = key,
-    h3(ch$title),
-    do.call(flowLayout, c(ch$inputs(id), list(
-      sliderInput(id("n_paths"), "Paths drawn", 1, 50, 20, 1),
-      actionButton(id("again"), "New realisation")))),
-    plotOutput(id("plot"), height = "400px"))
+  controls <- lapply(names(ch$controls), function(n) ch$controls[[n]](control_id(key, n)))
+  tabPanelBody(key, do.call(flowLayout, c(unname(controls), list(cellArgs = list(style = "width: 210px;")))),
+               plotOutput(control_id(key, "plot"), height = "400px"))
 }
 
-parts <- vapply(chapters, function(ch) ch$part, "")
-menu <- unlist(lapply(unique(parts), function(p)
-  c(list(p), lapply(names(chapters)[parts == p], chapter_tab))), recursive = FALSE)
+families <- vapply(chapters, function(ch) ch$family, "")
+titles <- vapply(chapters, function(ch) ch$title, "")
+menu <- lapply(split(names(chapters), families), function(k) setNames(as.list(k), titles[k]))
 
 ui <- fluidPage(
   title = "Random processes",
   h2("Random processes"),
+  fluidRow(
+    column(4, selectInput("chapter", NULL, menu, width = "100%")),
+    column(2, actionButton("again", "New realisation"))),
+  do.call(tabsetPanel, c(list(id = "tabs", type = "hidden"), lapply(names(chapters), chapter_tab))),
   p(span("Blue", style = paste0("font-weight:bold;color:", BLUE)), "is simulated,",
     span("orange", style = paste0("font-weight:bold;color:", ORANGE)),
-    "is theory, unless the legend says otherwise."),
-  do.call(navlistPanel, c(list(id = "chapter", widths = c(2, 10)), menu)))
+    "is theory, unless the legend says otherwise."))
 
 server <- function(input, output, session) {
+  observeEvent(input$chapter, updateTabsetPanel(session, "tabs", input$chapter))
   lapply(names(chapters), function(key) {
-    v <- function(x) input[[paste(key, x, sep = "_")]]
-    output[[paste0(key, "_plot")]] <- renderPlot({
-      set.seed(1 + v("again"))   # same sliders, same picture, until the button is pressed
+    ch <- chapters[[key]]
+    output[[control_id(key, "plot")]] <- renderPlot({
+      set.seed(1 + input$again)   # same sliders, same picture, until the button is pressed
       three_panels()
-      chapters[[key]]$draw(v)
+      ch$draw(lapply(setNames(nm = names(ch$controls)), function(n) input[[control_id(key, n)]]))
     }, res = 100)
   })
 }

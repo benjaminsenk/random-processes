@@ -1,35 +1,92 @@
 # Random processes
 
-Simulations of random processes in R, with one chapter for each process. A chapter explains the process, simulates it, and compares the simulation with the theory.
+Simulations of random processes in R, with one chapter for each process. There are 33 so far, in 7 families. A chapter explains the process, simulates it, and compares the simulation with the theory.
 
 ## Chapters
 
-| | Process | Time | What it describes |
-|---|---|---|---|
-| **1** | **[Poisson family](1-poisson-family)** | | **Points that arrive at random** |
-| 1.1 | [Poisson process](1-poisson-family/1.1-poisson) | continuous | arrivals at a fixed rate |
-| 1.2 | [Random Poisson process](1-poisson-family/1.2-random-poisson) | continuous | arrivals at a rate that is itself random |
-| **2** | **[Branching family](2-branching-family)** | | **Individuals that reproduce at random** |
-| 2.1 | [Galton–Watson process](2-branching-family/2.1-galton-watson) | discrete | a population, generation by generation |
-| 2.2 | [Yule process](2-branching-family/2.2-yule) | continuous | a population with births and no deaths |
-| **3** | **[Bridges](3-bridges)** | | **Processes that belong to several families** |
-| 3.1 | [Pascal process](3-bridges/3.1-pascal) | continuous | both a random Poisson process and a Yule process |
+| | Process | Level | Time / space | What it describes |
+|---|---|---|---|---|
+| **1** | **[Poisson family](1-poisson-family)** | | | **Points that arrive at random** |
+| 1.1 | [Poisson process](1-poisson-family/1.1-poisson) | ★☆☆ | continuous | arrivals at a fixed rate |
+| 1.2 | [Random Poisson process](1-poisson-family/1.2-random-poisson) | ★★☆ | continuous | arrivals at a rate that is itself random |
+| 1.3 | [Inhomogeneous Poisson process](1-poisson-family/1.3-inhomogeneous-poisson) | ★☆☆ | continuous | arrivals at a rate that changes over time |
+| 1.4 | [Compound Poisson process](1-poisson-family/1.4-compound-poisson) | ★☆☆ | continuous | arrivals that each bring a random amount |
+| 1.5 | [Renewal process](1-poisson-family/1.5-renewal) | ★★☆ | continuous | arrivals with any waiting time between them |
+| 1.6 | [Hawkes process](1-poisson-family/1.6-hawkes) | ★★★ | continuous | arrivals that trigger more arrivals |
+| **2** | **[Branching family](2-branching-family)** | | | **Individuals that reproduce at random** |
+| 2.1 | [Galton–Watson process](2-branching-family/2.1-galton-watson) | ★☆☆ | discrete | a population, generation by generation |
+| 2.2 | [Yule process](2-branching-family/2.2-yule) | ★☆☆ | continuous | a population with births and no deaths |
+| 2.3 | [Birth–death process](2-branching-family/2.3-birth-death) | ★★☆ | continuous | a population with births and deaths |
+| 2.4 | [Kingman coalescent](2-branching-family/2.4-kingman-coalescent) | ★★☆ | continuous, backwards | family trees, followed back to a common ancestor |
+| **3** | **[Bridges](3-bridges)** | | | **Processes that belong to several families** |
+| 3.1 | [Pascal process](3-bridges/3.1-pascal) | ★★★ | continuous | both a random Poisson process and a Yule process |
+| 3.2 | [Branching Brownian motion](3-bridges/3.2-branching-brownian-motion) | ★★★ | continuous | particles that multiply (Yule) and move (Brownian motion) |
+| **4** | **[Random walks](4-random-walks)** | | | **One random step at a time** |
+| 4.1 | [Simple random walk](4-random-walks/4.1-simple-random-walk) | ★☆☆ | discrete | one step up or down at a time |
+| 4.2 | [Gambler's ruin](4-random-walks/4.2-gamblers-ruin) | ★☆☆ | discrete | a random walk between two absorbing walls |
+| 4.3 | [Random walk in 2D and 3D](4-random-walks/4.3-random-walk-2d-3d) | ★★☆ | discrete | a drunk man and a drunk bird |
+| **5** | **[Markov chains and urns](5-markov-chains-and-urns)** | | | **Random jumps between states** |
+| 5.1 | [Finite Markov chain](5-markov-chains-and-urns/5.1-markov-chain) | ★☆☆ | discrete | jumping between a few states, with no memory |
+| 5.2 | [Ehrenfest urn](5-markov-chains-and-urns/5.2-ehrenfest-urn) | ★☆☆ | discrete | why gas spreads out and never comes back |
+| 5.3 | [Pólya urn](5-markov-chains-and-urns/5.3-polya-urn) | ★☆☆ | discrete | the rich get richer |
+| 5.4 | [Chinese restaurant process](5-markov-chains-and-urns/5.4-chinese-restaurant) | ★★☆ | discrete | random groups of random sizes |
+| 5.5 | [M/M/1 queue](5-markov-chains-and-urns/5.5-queue) | ★★☆ | continuous | customers waiting in line |
+| 5.6 | [SIR epidemic](5-markov-chains-and-urns/5.6-sir-epidemic) | ★★☆ | continuous | how a disease spreads and stops |
+| **6** | **[Brownian family](6-brownian-family)** | | | **Continuous random motion** |
+| 6.1 | [Brownian motion](6-brownian-family/6.1-brownian-motion) | ★☆☆ | continuous | a random walk in continuous time |
+| 6.2 | [Brownian bridge](6-brownian-family/6.2-brownian-bridge) | ★★☆ | continuous | Brownian motion with both ends fixed |
+| 6.3 | [Geometric Brownian motion](6-brownian-family/6.3-geometric-brownian-motion) | ★☆☆ | continuous | the classical model of a stock price |
+| 6.4 | [Ornstein–Uhlenbeck process](6-brownian-family/6.4-ornstein-uhlenbeck) | ★★☆ | continuous | random motion on a spring |
+| 6.5 | [Cox–Ingersoll–Ross process](6-brownian-family/6.5-cox-ingersoll-ross) | ★★★ | continuous | a spring that never goes below zero |
+| 6.6 | [Fractional Brownian motion](6-brownian-family/6.6-fractional-brownian-motion) | ★★★ | continuous | Brownian motion with memory |
+| 6.7 | [Stable Lévy process](6-brownian-family/6.7-stable-levy) | ★★★ | continuous | random motion with huge jumps |
+| **7** | **[Spatial processes](7-spatial)** | | | **Randomness in the plane and in space** |
+| 7.1 | [Spatial Poisson process](7-spatial/7.1-spatial-poisson) | ★☆☆ | 2D and 3D | completely random points in a plane or in space |
+| 7.2 | [Thomas cluster process](7-spatial/7.2-thomas-cluster) | ★★☆ | 2D | points that come in clusters |
+| 7.3 | [Percolation](7-spatial/7.3-percolation) | ★★☆ | 2D | does water get through a porous stone? |
+| 7.4 | [Ising model](7-spatial/7.4-ising) | ★★★ | 2D, over time | how a magnet works |
+| 7.5 | [Gaussian random field](7-spatial/7.5-gaussian-random-field) | ★★★ | 2D | random landscapes |
 
-Chapters are grouped by **how the randomness works**, because processes with the same mechanism share formulas and code. The links between them:
+**Where to start:** Level ★☆☆ needs only basic probability. Within a family, read in order. A good first tour is 1.1 → 4.1 → 2.1 → 5.1 → 6.1 → 7.1.
+
+Chapters are grouped by **how the randomness works**, because processes with the same mechanism share formulas and code. But the families are related:
 
 ```mermaid
 flowchart LR
-  subgraph S1 [1 Poisson family]
-    P[1.1 Poisson] -->|make the rate random| R[1.2 Random Poisson]
+  subgraph S1 [1 Poisson]
+    P[1.1 Poisson] -->|random rate| R[1.2 Random Poisson]
+    P -->|points trigger points| HK[1.6 Hawkes]
   end
-  subgraph S2 [2 Branching family]
-    G[2.1 Galton-Watson] -->|continuous time, births only| Y[2.2 Yule]
+  subgraph S2 [2 Branching]
+    G[2.1 Galton-Watson] -->|continuous time| Y[2.2 Yule]
+    Y -->|add deaths| BD[2.3 Birth-death]
   end
   subgraph S3 [3 Bridges]
     X[3.1 Pascal]
+    BB[3.2 Branching Brownian motion]
   end
-  R -->|exponential rate| X
+  subgraph S4 [4 Random walks]
+    W[4.1 Simple random walk]
+  end
+  subgraph S5 [5 Markov chains]
+    Q[5.5 Queue]
+    SI[5.6 SIR epidemic]
+  end
+  subgraph S6 [6 Brownian]
+    B[6.1 Brownian motion] -->|add a spring| O[6.4 Ornstein-Uhlenbeck]
+  end
+  subgraph S7 [7 Spatial]
+    SP[7.1 Spatial Poisson]
+  end
+  R --> X
   Y -->|subtract 1| X
+  Y -->|number of particles| BB
+  B -->|movement| BB
+  W -->|many tiny steps| B
+  P -->|arrivals| Q
+  P -->|space for time| SP
+  G -->|family trees| HK
+  BD -->|early phase| SI
 ```
 
 ## How to run
@@ -62,8 +119,8 @@ Shared plotting code is in [`R/common.R`](R/common.R). `Rscript make_figures.R` 
 
 ## Adding a process
 
-1. Choose its family by its mechanism, or start a new one (`4-random-walks`, `5-spatial`, …).
+1. Choose its family by its mechanism, or start a new one (`8-…`).
 2. Copy the folder of an existing chapter, give it the next free number, and edit its files.
-3. Add a row to the table above, a check to `tests/check.R`, and an entry to `chapters` in `app.R`.
+3. Add it to the table above and to the table of its family, and add a check to `tests/check.R` and an entry to `app.R`.
 
 Old chapters never need to be renumbered, since each family has its own count.

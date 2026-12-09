@@ -18,6 +18,15 @@ check_law <- function(name, x, cdf) {
   p <- ks.test(u, "punif")$p.value
   check(name, p > 0.001, sprintf("(p = %.3f)", p))
 }
+# The same for a continuous sample, and a check of an average.
+check_continuous <- function(name, x, cdf) {
+  p <- suppressWarnings(ks.test(x, cdf)$p.value)
+  check(name, p > 0.001, sprintf("(p = %.3f)", p))
+}
+check_mean <- function(name, x, mu) {
+  z <- (mean(x) - mu) / (sd(x) / sqrt(length(x)))
+  check(name, abs(z) < 3.5, sprintf("(z = %.2f)", z))
+}
 paths_of <- function(f, n = 4000) lapply(seq_len(n), function(i) f())
 set.seed(2026)
 
@@ -82,6 +91,209 @@ for (j in 1:3) check_law(sprintf("%d-records are Poisson", j), rec[, j],
 pv <- min(cor.test(rec[, 1], rec[, 2])$p.value, cor.test(rec[, 1], rec[, 3])$p.value,
           cor.test(rec[, 2], rec[, 3])$p.value)
 check("record processes are uncorrelated", pv > 0.001, sprintf("(min p = %.3f)", pv))
+
+cat("1.3 Inhomogeneous Poisson\n")
+p <- paths_of(function() inhom_path(2, 0.8, 3, 5))
+check_law("N_2 is Poisson", counts_at(p, 2), function(n) ppois(n, inhom_mean(2, 2, 0.8, 3)))
+check_law("increment on (2, 5] is Poisson", counts_at(p, 5) - counts_at(p, 2),
+          function(n) ppois(n, inhom_mean(5, 2, 0.8, 3) - inhom_mean(2, 2, 0.8, 3)))
+
+cat("1.4 Compound Poisson\n")
+for (j in names(compound_jumps)) {
+  x <- steps_at(paths_of(function() compound_path(1.5, 2, j, 2)), 2)
+  check_mean(paste("P(no jump),", j), x == 0, exp(-3))
+  check_continuous(paste("X_2 given a jump,", j), x[x != 0], function(q) {
+    n <- 1:40
+    colSums(dpois(n, 3) * t(sapply(n, function(k) compound_jumps[[j]]$psum(q, k, 2)))) / (1 - exp(-3))
+  })
+}
+
+cat("1.5 Renewal\n")
+for (sh in c(0.5, 5)) {
+  p <- paths_of(function() renewal_times(sh, 1, 30))
+  check_law(paste("N_10, shape", sh), counts_at(p, 10), function(n) renewal_cdf(n, 10, sh, 1))
+  check_mean(paste("E(N_10), shape", sh), counts_at(p, 10), renewal_mean(10, sh, 1))
+  gap <- vapply(p, function(q) diff(tail(c(0, q), 2)), numeric(1))
+  check_continuous(paste("interval around t = 30 is length-biased, shape", sh), gap,
+                   function(x) pgamma(x, sh + 1, sh))
+}
+
+cat("1.6 Hawkes\n")
+p <- paths_of(function() hawkes_path(0.5, 0.6, 2, 10))
+check_mean("E(N_10)", counts_at(p, 10), hawkes_mean(10, 0.5, 0.6, 2))
+# Time change: measured by the integrated rate, the points are Poisson with rate 1.
+q <- hawkes_path(0.5, 0.6, 2, 4000)
+total <- function(t) 0.5 * t + 0.6 * sum(1 - exp(-2 * (t - q[q < t])))
+gaps <- diff(c(0, vapply(q, total, numeric(1))))
+check_continuous("integrated rate between points is Exp(1)", gaps, pexp)
+
+cat("2.3 Birth-death\n")
+for (d in c(0.5, 1)) {
+  x <- steps_at(paths_of(function() bd_path(1, d, 2, 2)), 2)
+  check_law(paste("X_2, death rate", d), x, pmf_cdf(bd_pmf(max(x) + 50, 2, 1, d, 2)))
+}
+
+cat("2.4 Kingman coalescent\n")
+check_continuous("age of the common ancestor", replicate(4000, max(kingman_times(10))),
+                 function(t) kingman_cdf(t, 10))
+check_continuous("age in a full tree", replicate(1000, max(kingman_tree(10)$height)),
+                 function(t) kingman_cdf(t, 10))
+
+cat("3.2 Branching Brownian motion\n")
+r <- lapply(1:3000, function(i) bbm_run(1, 3, 0.3)[[10]][, 2])
+check_law("number of particles is Yule", lengths(r), function(n) yule_cdf(n, 3, 1))
+check_mean("particles above 1", vapply(r, function(x) sum(x > 1), numeric(1)),
+           exp(3) * pnorm(-1 / sqrt(3)))
+
+cat("4.1 Simple random walk\n")
+for (pr in c(0.5, 0.6)) {
+  X <- walk_paths(10000, 40, pr)
+  check_law(paste("S_40, p =", pr), (X[41, ] + 40) / 2, function(k) pbinom(k, 40, pr))
+  check_mean(paste("returned by step 40, p =", pr), apply(X[-1, ] == 0, 2, any),
+             walk_return(20, pr)[20])
+}
+
+cat("4.2 Gambler's ruin\n")
+for (pr in c(0.5, 0.45)) {
+  g <- ruin_games(rep(6, 10000), 10, pr)
+  check_mean(paste("P(win), p =", pr), g$won, ruin_win_prob(6, 10, pr))
+  check_mean(paste("length of game, p =", pr), g$time, ruin_mean_time(6, 10, pr))
+}
+
+cat("4.3 Random walk in 2D and 3D\n")
+for (d in 1:3) check_mean(sprintf("returned by step 30, %dD", d),
+                          walkd_first_return(10000, 30, d) <= 30, walkd_return(15, d)[15])
+check("3D walk: return probability tends to 0.3405",   # error about 0.29 / sqrt(steps)
+      abs(walkd_return(150, 3)[150] - 0.3405) < 0.018)
+
+cat("5.1 Markov chain\n")
+X <- mc_paths(20000, 6, mc_examples$weather)
+check("distribution at step 6",
+      chisq.test(tabulate(X[7, ], 3), p = mc_distribution(6, mc_examples$weather)[7, ])$p.value > 0.001)
+check("stationary distribution",
+      max(abs(mc_stationary(mc_examples$weather) - mc_distribution(200, mc_examples$weather)[201, ])) < 1e-8)
+
+cat("5.2 Ehrenfest urn\n")
+E <- replicate(5000, ehrenfest_path(41, 10, 9))
+check_mean("mean at step 5", E[6, ], ehrenfest_mean(5, 10, 9))
+check_law("average of steps 40 and 41 is binomial", E[cbind(40 + rbinom(5000, 1, 0.5) + 1, 1:5000)],
+          function(k) pbinom(k, 10, 0.5))
+
+cat("5.3 Polya urn\n")
+K <- polya_paths(5000, 30, 2, 3, 2)
+check_law("red draws are beta-binomial", K[31, ], pmf_cdf(polya_pmf(30, 2, 3, 2)))
+check_mean("draw 30 is red", K[31, ] - K[30, ], 2 / 5)
+
+cat("5.4 Chinese restaurant\n")
+seats <- lapply(1:4000, function(i) crp_seating(50, 2))
+check_law("number of tables", vapply(seats, max, numeric(1)), pmf_cdf(crp_tables_pmf(50, 2)))
+check_mean("customers 1 and 50 sit together", vapply(seats, function(s) s[1] == s[50], TRUE), 1 / 3)
+
+cat("5.5 M/M/1 queue\n")
+p <- paths_of(function() queue_path(0.5, 1, 100))
+check("never negative", all(vapply(p, function(q) min(q$x), numeric(1)) >= 0))
+check_law("customers at time 100", steps_at(p, 100), function(k) pgeom(k, 0.5))
+check_continuous("time in the shop", replicate(2000, tail(queue_times(80, 0.5, 1), 1)),
+                 function(x) pexp(x, 0.5))
+
+cat("5.6 SIR epidemic\n")
+x <- vapply(1:4000, function(i) 30 - tail(sir_path(30, 2, 1.5, 1)$S, 1), numeric(1))
+pmf <- sir_total_pmf(30, 2, 1.5, 1)
+check("probabilities add up to 1", abs(sum(pmf) - 1) < 1e-9)
+check_law("total infected", x, pmf_cdf(pmf))
+
+cat("6.1 Brownian motion\n")
+X <- bm_paths(4000, 2, 0.5, 1.5, 50)
+check_continuous("B_2 is normal", X[51, ], function(x) pnorm(x, 1, 1.5 * sqrt(2)))
+check_continuous("maximum", bm_maximum(X, 2 / 50, 1.5), function(x) bm_max_cdf(x, 2, 0.5, 1.5))
+
+cat("6.2 Brownian bridge\n")
+X <- bridge_paths(4000, 1, 2, 3, 0.8, 60)
+check("starts and ends in the right place", max(abs(X[1, ] - 1), abs(X[61, ] - 2)) < 1e-9)
+check_continuous("value at time 1", X[21, ], function(x) pnorm(x, 4 / 3, 0.8 * sqrt(2 / 3)))
+check_continuous("maximum", bridge_maximum(X, 3 / 60, 0.8), function(m) bridge_max_cdf(m, 1, 2, 3, 0.8))
+
+cat("6.3 Geometric Brownian motion\n")
+check_continuous("log S_4 is normal", log(gbm_paths(4000, 50, 0.1, 0.3, 4, 40)[41, ]),
+                 function(x) pnorm(x, log(50) + (0.1 - 0.045) * 4, 0.6))
+
+cat("6.4 Ornstein-Uhlenbeck\n")
+X <- ou_paths(4000, 3, 1, 0.7, 1.2, 4, 40)
+check_continuous("X_4 is normal", X[41, ], function(x) pnorm(x, ou_mean(4, 3, 1, 0.7), ou_sd(4, 0.7, 1.2)))
+check_mean("covariance of X_2 and X_4",
+           (X[21, ] - ou_mean(2, 3, 1, 0.7)) * (X[41, ] - ou_mean(4, 3, 1, 0.7)),
+           exp(-1.4) * ou_sd(2, 0.7, 1.2)^2)
+
+cat("6.5 Cox-Ingersoll-Ross\n")
+X <- cir_paths(4000, 2, 1, 0.8, 0.9, 2, 20)
+check_continuous("X_2, in 20 steps", X[21, ], function(x) cir_cdf(x, 2, 2, 1, 0.8, 0.9))
+check_mean("E(X_2)", X[21, ], 1 + exp(-1.6))
+# Against the equation itself, dX = pull (level - X) dt + sigma sqrt(X) dB:
+x <- cir_step(rep(2, 100000), 1e-3, 1, 0.8, 0.9)
+check_mean("drift over a short time", x - 2, -0.8 * 1e-3)
+check("variance over a short time", abs(var(x) / (0.81 * 2 * 1e-3) - 1) < 0.02)
+
+cat("6.6 Fractional Brownian motion\n")
+for (h in c(0.3, 0.8)) {
+  X <- fbm_paths(4000, h, 2, 40)
+  check_continuous(paste("X_2 is normal, H =", h), X[40, ], function(x) pnorm(x, 0, 2^h))
+  check_mean(paste("covariance of X_1 and X_2, H =", h), X[20, ] * X[40, ], fbm_covariance(1, 2, h))
+}
+
+cat("6.7 Stable Levy\n")
+check_continuous("alpha = 1 is Cauchy", stable_numbers(4000, 1), pcauchy)
+check_continuous("alpha = 2 is normal", stable_numbers(4000, 2), function(x) pnorm(x, 0, sqrt(2)))
+for (s in c(0.5, 2)) check_mean(paste("characteristic function, alpha = 1.5, s =", s),
+                                cos(s * stable_numbers(20000, 1.5)), exp(-s^1.5))
+check_mean("path: characteristic function of X_3", cos(0.7 * stable_paths(4000, 1.3, 3, 20)[21, ]),
+           exp(-3 * 0.7^1.3))
+
+cat("7.1 Spatial Poisson\n")
+pts <- lapply(1:3000, function(i) spois_points(50, 3))
+check_law("points in a small box", vapply(pts, function(p) sum(p$x < 0.5 & p$y > 0.6 & p$z < 0.3), numeric(1)),
+          function(n) ppois(n, 50 * 0.5 * 0.4 * 0.3))
+near <- vapply(1:1500, function(i) nearest_distances(spois_points(100, 2))[1], numeric(1))
+check_continuous("nearest neighbour", near, function(r) 1 - exp(-pi * 100 * r^2))
+
+cat("7.2 Thomas cluster\n")
+pts <- lapply(1:600, function(i) thomas_points(15, 8, 0.04))
+check_mean("number of points", vapply(pts, function(p) length(p$x), numeric(1)), 120)
+br <- c(0, 0.04, 0.08, 0.12)
+fine <- seq(0, 0.12, length.out = 1201)
+w <- 2 * pi * fine * thomas_pairs_theory(fine, 15, 0.04)
+th <- vapply(1:3, function(i) mean(w[fine >= br[i] & fine <= br[i + 1]]) * 0.04, numeric(1)) / (pi * diff(br^2))
+check("pairs at small distances", max(abs(thomas_pairs(pts, br, 120) / th - 1)) < 0.1)
+
+cat("7.3 Percolation\n")
+cr <- replicate(5000, perc_sweep(2)$crossing)
+check_continuous("2 x 2 grid: crossing probability is 2p^2 - p^4", cr, function(p) 2 * p^2 - p^4)
+g <- perc_sweep(30, p_stop = 0.55)
+nb <- perc_neighbours(30)
+same <- vapply(seq_along(nb), function(i) {
+  open_nb <- nb[[i]][g$u[nb[[i]]] <= 0.55]
+  g$u[i] > 0.55 || all(g$cluster[open_nb] == g$cluster[i])
+}, TRUE)
+check("open neighbours share a cluster", all(same))
+check("largest cluster has the right size", max(tabulate(g$cluster[g$cluster > 0])) == tail(g$largest, 1))
+
+cat("7.4 Ising\n")
+ms <- vapply(c(1.8, 2), function(tp) {
+  G <- matrix(1, 32, 32)
+  for (s in 1:200) G <- ising_sweep(G, tp)
+  mean(replicate(500, { G <<- ising_sweep(G, tp); mean(G) }))
+}, numeric(1))
+check("magnetisation below the critical point", max(abs(ms - ising_magnetisation(c(1.8, 2)))) < 0.02,
+      sprintf("(%.3f, %.3f)", ms[1], ms[2]))
+# Very hot: neighbours barely interact, and their correlation is about tanh(1/T).
+G <- ising_random(64)
+co <- replicate(400, { G <<- ising_sweep(G, 20); mean(G * G[c(64, 1:63), ]) })
+check("neighbour correlation at high temperature", abs(mean(co[-(1:20)]) - 0.05) < 0.005,
+      sprintf("(%.4f)", mean(co[-(1:20)])))
+
+cat("7.5 Gaussian random field\n")
+f <- replicate(2000, { Z <- field_simulate(20, 0.15, 2); Z[c(1, 4)] })
+check_continuous("value at a point is normal", f[1, ], function(x) pnorm(x, 0, 2))
+check_mean("covariance at distance 3/20", f[1, ] * f[2, ], field_covariance(0.15, 0.15, 2))
 
 cat(if (failed == 0) "\nAll checks passed.\n" else paste0("\n", failed, " check(s) FAILED.\n"))
 if (failed > 0) quit(status = 1)

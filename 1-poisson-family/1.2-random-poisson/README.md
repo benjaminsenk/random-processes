@@ -67,4 +67,4 @@ For the Bruss–Rogers process this estimate is $(M_t + 1) e^{-t}$. Multiplying 
 [1] F. T. Bruss, L. C. G. Rogers, *Pascal processes and their characterization*, Stochastic Processes and their Applications 37 (1991) 331–338. [doi:10.1016/0304-4149(91)90052-E](https://doi.org/10.1016/0304-4149%2891%2990052-E)
 
 ---
-[← 1.1 Poisson process](../1.1-poisson) · [All chapters](../../README.md) · Next: [2.1 Galton–Watson process →](../../2-branching-family/2.1-galton-watson)
+[← 1.1 Poisson process](../1.1-poisson) · [All chapters](../../README.md) · Next: [1.3 Inhomogeneous Poisson process →](../1.3-inhomogeneous-poisson)
