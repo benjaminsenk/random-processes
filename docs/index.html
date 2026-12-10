@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Atlas of strange randomness</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Twelve invented random processes, running live in your browser.">
+<meta name="description" content="Eighteen invented random processes, running live in your browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
 <style>
@@ -73,7 +73,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <section class="stage" id="play">
   <header class="top wrap">
     <b>Atlas of strange randomness</b>
-    <nav aria-label="Sections"><a href="#all">All twelve</a><a href="#about">About</a><a href="https://github.com/benjaminsenk/random-processes">GitHub</a></nav>
+    <nav aria-label="Sections"><a href="#all">All eighteen</a><a href="#about">About</a><a href="https://github.com/benjaminsenk/random-processes">GitHub</a></nav>
   </header>
   <div class="play">
     <div class="head">
@@ -97,7 +97,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </section>
 
 <style>
-.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .wall a{display:flex;flex-direction:column;text-decoration:none;padding:16px 18px 18px;gap:10px}
 .wall canvas{width:100%;aspect-ratio:3/2;display:block}
 .wall h3{font-size:21px}
@@ -106,11 +106,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .wall a:focus-visible{outline-offset:-5px}
 .secthead{padding-block:clamp(36px,5vw,64px) 24px}
 .secthead h2{font-size:clamp(30px,3.6vw,42px)}
-@media(max-width:980px){.wall{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.wall{grid-template-columns:repeat(2,minmax(0,1fr))}.wall a{padding:12px 12px 14px}.wall h3{font-size:18px}.wall p{display:none}}
 </style>
 <section id="all">
-  <div class="secthead wrap"><h2>All twelve processes</h2></div>
+  <div class="secthead wrap"><h2>All eighteen processes</h2></div>
   <div class="wall" id="wall"></div>
 </section>
 
@@ -123,7 +122,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media(max-width:820px){.about{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="about wrap" id="about">
-  <div><h2>What is this?</h2><p>A random process is a rule with some luck in it. Change the rule a little, and the process may do something nobody expected. Here are twelve such rules. Nothing is a recording: your browser simulates everything while you watch.</p></div>
+  <div><h2>What is this?</h2><p>A random process is a rule with some luck in it. Change the rule a little, and the process may do something nobody expected. Here are eighteen such rules. Nothing is a recording: your browser simulates everything while you watch.</p></div>
   <div><h2>Are they really new?</h2><p>Some are, perhaps. We searched the literature, but only briefly, and each process says what we found. If you recognise one, please tell us on GitHub.</p></div>
   <div><h2>Where is the code?</h2><p>On GitHub, in the language R, together with 42 well-known processes that inspired these. There you can change every parameter too.</p></div>
 </section>
@@ -152,7 +151,7 @@ const S=(k,label,min,max,step,val,fmt)=>({k,label,min,max,step,val,fmt});
 // Echo families: for each original, its time and number of points up to T.
 const echoes=(l,p,r,T,R)=>{const out=[];for(let s=R.exp()/l;s<=T;s+=R.exp()/l){const room=Math.floor(Math.log(T/s)/Math.log(r)+1e-12);out.push({s,n:1+Math.min(room,R.geom(p))})}return out};
 
-// ---------- the twelve processes ----------
+// ---------- the processes ----------
 // make(values, R, W, H, lite) returns {dur, draw(c,W,H,u)} for a picture that is revealed as u goes 0..1,
 // or {step(seconds), draw(c,W,H)} for one that runs on and on. v is read live, so sliders act at once.
 const P=[
@@ -295,7 +294,105 @@ const P=[
   for(let i=0;i<50;i++)sweep();
   return{step(dt){acc+=Math.min(dt*v.sp,90);while(acc>=1){acc--;sweep()}},poke(x,y,first){if(first)paint=R()*360;const cx=x*C|0,cy=y*Q|0,r=Math.max(2,C/34|0);for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r)A[((cy+j+Q)%Q)*C+(cx+i+C)%C]=paint},stat:()=>`${n.toLocaleString('en')} sweeps over ${N.toLocaleString('en')} cells.`,
    draw(c,W,H){for(let i=0;i<N;i++)px[i]=L[A[i]|0];o.putImageData(im,0,0);c.imageSmoothingEnabled=false;c.drawImage(b,0,0,W,H)}}}}
+,
+{id:'hound',name:'Bloodhound',g:'#1f6b3a',k:'#fff6df',hook:'A hound follows the trail of a fox. But the trail crosses itself.',
+ rule:'The fox (orange) wanders at random and falls asleep. The hound (white) follows its trail. Where the fox left a place <b>several times</b>, the hound picks one of these ways at random, or the freshest one, if its nose is good.',
+ fresh:'We found no earlier example. And we can prove this: with no nose at all, and however the fox walked, the hound needs on average exactly as many steps as the fox.',
+ s:[S('q','Nose',0,1,.05,0,x=>Math.round(x*100)+'%'),S('R','Size of the forest',6,30,1,18)],
+ tries:[['Perfect nose','no detours: a loop-erased random walk',{q:1}],['Half a nose','already much faster',{q:.5}],['Dark forest','a long hunt',{R:28}]],
+ make(v,R,W,H,lite){const X=[0],Y=[0],id=new Map([['0,0',0]]),I=[0],E=[[]],P=[[0,0]];let x=0,y=0;const D=[[0,-1],[1,0],[0,1],[-1,0]];
+  while(x*x+y*y<=v.R*v.R){const d=D[R()*4|0];x+=d[0];y+=d[1];const key=x+','+y;let i=id.get(key);if(i===undefined){i=P.length;id.set(key,i);P.push([x,y]);E.push([])}E[I[I.length-1]].push(i);I.push(i)}
+  const bx=[Math.min(...P.map(q=>q[0])),Math.max(...P.map(q=>q[0]))],by=[Math.min(...P.map(q=>q[1])),Math.max(...P.map(q=>q[1]))],goal=I[I.length-1],n=I.length-1,hunt=keep=>{let p=0,k=0;const o=keep?[0]:null;while(p!==goal&&k<200000){const e=E[p];p=e.length===1||R()<v.q?e[e.length-1]:e[R()*e.length|0];k++;if(keep)o.push(p)}return keep?o:k};
+  const h=hunt(true);let m=0;const K=lite?1:clamp(Math.round(1.5e6/n),200,2000);if(!lite){for(let i=0;i<K;i++)m+=hunt();m/=K}
+  return{dur:11,stat:()=>`The fox took ${n.toLocaleString('en')} steps, this hound ${(h.length-1).toLocaleString('en')}. The average of ${K.toLocaleString('en')} hounds: ${Math.round(m).toLocaleString('en')}.`,
+   draw(c,W,H,u){const s=Math.min((W-40)/(bx[1]-bx[0]+2),(H-40)/(by[1]-by[0]+2),34),a=Math.round(clamp(u/.3,0,1)*n),b=Math.round(clamp((u-.32)/.66,0,1)*(h.length-1));c.save();c.translate(W/2-(bx[0]+bx[1])/2*s,H/2-(by[0]+by[1])/2*s);c.lineCap=c.lineJoin='round';
+    const line=(q,m,f=0)=>{c.beginPath();for(let i=f;i<=m;i++){const z=P[q[i]];i>f?c.lineTo(z[0]*s,z[1]*s):c.moveTo(z[0]*s,z[1]*s)}c.stroke()},dot=(p,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(P[p][0]*s,P[p][1]*s,r,0,TAU);c.fill()};
+    c.strokeStyle='rgba(0,0,0,.2)';c.lineWidth=2;c.beginPath();c.arc(0,0,v.R*s,0,TAU);c.stroke();
+    c.strokeStyle='#0b3a1d';c.lineWidth=Math.max(3,s*.6);line(I,a);
+    if(u>.32){c.strokeStyle='rgba(255,246,223,.6)';c.lineWidth=Math.max(1.5,s*.14);line(h,b);c.strokeStyle='#fff6df';c.lineWidth=Math.max(2.5,s*.28);line(h,b,Math.max(0,b-25))}
+    const r=clamp(s*.5,5,9);dot(I[a],r+1,'#ff8a3c');if(u>.3)dot(h[b],r,'#fff');c.restore()}}}},
+
+{id:'moth',name:'Moth',g:'#120c22',k:'#ffe9c0',live:1,hook:'A moth keeps the lamp at a constant angle. Is that safe?',
+ rule:'With the moon, a constant angle means flying straight. With a lamp, it means a <b>spiral</b>. Each step goes at your angle to the lamp (0° is straight at it), plus a random error.',
+ fresh:'The spiral is an old story. Our addition are the errors, and a formula for the safe angle: just below 90°, however drunk the moth is.',
+ s:[S('a','Angle to the lamp',0,180,1,80,x=>x+'°'),S('e','Error',0,180,1,30,x=>'±'+x+'°'),S('n','Moths',1,40,1,12)],
+ tries:[['Sober','perfect spirals',{e:0,a:80,n:6}],['On the edge','caught, or free?',{a:89}],['Totally drunk','never really caught, never really free',{e:180,a:72}]],
+ make(v,R,W,H){const M=[];let acc=0,got=0,free=0,tag='';const L=110,hop=.05,far=Math.hypot(W,H)/Math.min(W,H)*1.12;
+  const born=()=>{const t=R()*TAU;return{x:Math.cos(t),y:Math.sin(t),p:[]}};
+  const go=()=>{const z=v.a+'/'+v.e;if(z!==tag){tag=z;got=free=0}while(M.length<v.n)M.push(born());M.length=Math.min(M.length,v.n);for(let i=0;i<M.length;i++){const m=M[i];m.p.push(m.x,m.y);if(m.p.length>2*L)m.p.splice(0,2);const t=(v.a+v.e*R.norm())*Math.PI/180,a=1-hop*Math.cos(t),b=-hop*Math.sin(t),x=m.x*a-m.y*b;m.y=m.x*b+m.y*a;m.x=x;const r=Math.hypot(m.x,m.y);if(r<.02||r>far){r<1?got++:free++;M[i]=born()}}};
+  for(let i=0;i<60;i++)go();got=free=0;
+  return{step(dt){acc+=dt*80;while(acc>=1){acc--;go()}},stat:()=>`${got} caught by the lamp, ${free} escaped from the picture.`,
+   draw(c,W,H){const s=Math.min(W,H)/2*.82;c.save();c.translate(W/2,H/2);const g=c.createRadialGradient(0,0,0,0,0,s*1.15);g.addColorStop(0,'rgba(255,196,84,.62)');g.addColorStop(.12,'rgba(255,170,60,.28)');g.addColorStop(1,'rgba(255,150,50,0)');c.fillStyle=g;c.fillRect(-W/2,-H/2,W,H);
+    c.lineCap=c.lineJoin='round';c.strokeStyle='#ffe9c0';c.lineWidth=1.6;for(const m of M){const p=m.p,k=p.length/2;for(let j=0;j<5;j++){const f=Math.floor(k*j/5),t=Math.min(k-1,Math.floor(k*(j+1)/5));if(t<=f)continue;c.globalAlpha=.1+.17*j;c.beginPath();c.moveTo(p[2*f]*s,p[2*f+1]*s);for(let i=f+1;i<=t;i++)c.lineTo(p[2*i]*s,p[2*i+1]*s);if(j===4)c.lineTo(m.x*s,m.y*s);c.stroke()}
+     c.globalAlpha=1;const w=Math.atan2(m.y-(p[p.length-1]??0),m.x-(p[p.length-2]??0)),q=5+2*Math.sin(m.x*90);c.fillStyle='#fff8e6';c.save();c.translate(m.x*s,m.y*s);c.rotate(w);for(const d of[-1,1]){c.beginPath();c.moveTo(4,0);c.lineTo(-5,d*q);c.lineTo(-2,0);c.closePath();c.fill()}c.restore()}
+    c.fillStyle='#fff3cf';c.beginPath();c.arc(0,0,8,0,TAU);c.fill();c.restore()}}}},
+
+{id:'sunflower',name:'Sunflower',g:'#2b1608',k:'#ffe9b0',hook:'Every new seed takes the colour of a neighbour. Will one colour win?',
+ rule:'Seeds appear from the centre outwards, each turned by the <b>golden angle</b>. The first ones have colours of their own. Every later seed copies the colour of one of its nearest older seeds, chosen at random.',
+ fresh:'Known ingredients, a new mixture. On a plant that does not grow wider, one colour would win in the end. Here the rim grows faster than the colours can fight.',
+ s:[S('n','Seeds',200,4000,100,1800),S('k','Neighbours to choose from',1,6,1,3),S('f','Colours at the start',2,80,1,30),S('a','Angle',130,145,.01,137.51,x=>x.toFixed(2)+'°')],
+ tries:[['Spiral arms','each seed copies its nearest neighbour',{k:1,f:21}],['Wrong angle','half a degree too much',{a:138}],['Pinwheel','exactly 3/8 of a full turn',{a:135,k:1,f:16}]],
+ make(v,R){const n=Math.round(v.n),A=v.a*Math.PI/180,X=[],Y=[],C=[];for(let i=1;i<=n;i++){const r=Math.sqrt(i),x=r*Math.cos(i*A),y=r*Math.sin(i*A);let col=i;if(i>v.f){const near=[];for(let j=Math.max(0,i-2-Math.ceil(8*r));j<i-1;j++){const d=(X[j]-x)**2+(Y[j]-y)**2;if(near.length<v.k||d<near[near.length-1][0]){near.push([d,j]);near.sort((a,b)=>a[0]-b[0]);if(near.length>v.k)near.pop()}}col=C[near[R()*near.length|0][1]]}X.push(x);Y.push(y);C.push(col)}
+  const hue=i=>{const h=(i*.618034*360)%360;return`hsl(${h|0} ${i%2?88:72}% ${i%3?62:74}%)`},rim=new Set(C.slice(-Math.ceil(3.5*Math.sqrt(n)))).size;
+  return{dur:6,stat:()=>`Of ${Math.min(v.f,n)} colours, ${rim} ${rim===1?'is':'are'} still alive on the rim.`,
+   draw(c,W,H,u){const s=Math.min(W,H)/2*.95/(Math.sqrt(n)+1),m=u*n,g=s*.86;for(let i=0;i<m;i++){c.fillStyle=hue(C[i]);c.beginPath();c.arc(W/2+X[i]*s,H/2+Y[i]*s,g*Math.min(1,.4+(m-i)/40),0,TAU);c.fill()}}}}},
+
+{id:'origami',name:'Origami',g:'#bfe3f2',k:'#0b2536',hook:'A strip of paper, folded again and again at random places.',
+ rule:'Every fold is at a <b>random place</b> of what is left, through all the layers. Below you see the strip unfolded again, with its creases.',
+ fresh:'We found no earlier example. On average, each fold multiplies the thickness by 2·log 2 ≈ 1.39, and not by 2 as when you fold in half. We can prove that.',
+ s:[S('n','Folds',1,11,1,7)],
+ tries:[['A little','can you follow it?',{n:3}],['A lot','how thick does it get?',{n:11}]],
+ make(v,R,W,H){let st=[{a:0,b:1,s:0,e:1}],lo=0,hi=1;const F=[];for(let k=0;k<v.n;k++){const c=lo+(hi-lo)*R();let r=[],l=[];st.forEach((q,i)=>{const put=z=>((z.a+z.b)/2>c?r:l).push({...z,i});if((q.a-c)*(q.b-c)<0){const m=q.s+(c-q.a)/(q.b-q.a)*(q.e-q.s);put({a:q.a,b:c,s:q.s,e:m});put({a:c,b:q.b,s:m,e:q.e})}else put(q)});
+   const lf=c-lo<hi-c;if(!lf)[r,l]=[l,r];F.push({r,l,c,n:st.length,lo,hi,lf});st=r.concat(l.slice().reverse().map(q=>({...q,a:2*c-q.a,b:2*c-q.b}))).map(({a,b,s,e})=>({a,b,s,e}));if(lf)lo=c;else hi=c}
+  const end={st,lo,hi},col=x=>x<.5?mix('#8c1c5a','#ee4035',x*2):mix('#ee4035','#ffc21f',x*2-1),cr=st.map(q=>q.s).filter(x=>x>0);let shown=0;
+  return{dur:Math.max(3,v.n*1.5),stat:()=>`${shown} of ${cr.length} creases so far. Folding in half ${v.n} time${v.n>1?'s':''} would give ${2**v.n-1}.`,
+   draw(c,W,H,u){const z=u*F.length,k=clamp(Math.floor(z),0,F.length-1),f=F[k],raw=clamp((z-k)/.75,0,1),w=raw*raw*(3-2*raw),nx=F[k+1]||end,ez=clamp((z-k-.3)/.7,0,1),cam=ez*ez*(3-2*ez),span=(f.hi-f.lo)*Math.pow((nx.hi-nx.lo)/(f.hi-f.lo),cam),mid=(f.lo+f.hi)/2*(1-cam)+(nx.lo+nx.hi)/2*cam;
+    const s=Math.min(W*.74,H*1.05)/span,tot=nx.st?nx.st.length:nx.n,t=Math.min(13,H*.52/Math.max(f.n,tot)),base=H-98,th=Math.PI*w*(f.lf?1:-1),pv=(f.n-.5)*t;
+    const PX=x=>W/2+(x-mid)*s,nl=f.l.length;c.lineCap='butt';
+    const seg=(x1,y1,x2,y2,q)=>{const g=c.createLinearGradient(x1,y1,x2+.01,y2);g.addColorStop(0,col(q.s));g.addColorStop(1,col(q.e));c.strokeStyle=g;c.lineWidth=Math.max(1.2,t*.6);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()};
+    const side=(list,pos)=>{const by=new Map(list.map(q=>[q.s,q]));for(const q of list){const[x1,y1]=pos(q,q.a),[x2,y2]=pos(q,q.b);seg(x1,y1,x2,y2,q);const o=by.get(q.e);if(o&&o!==q){const d=Math.sign(q.b-q.a)*t*.9/s,A=pos(q,q.b+d),B=pos(o,o.a+d),Z=pos(o,o.a);c.strokeStyle=col(q.e);c.beginPath();c.moveTo(x2,y2);c.bezierCurveTo(A[0],A[1],B[0],B[1],Z[0],Z[1]);c.stroke()}}};
+    f.r.forEach((q,i)=>q.j=i);f.l.forEach((q,i)=>q.j=f.r.length+nl-1-i);
+    side(f.r,(q,x)=>[PX(x),base-t*(q.i+(q.j-q.i)*w)]);
+    const px=PX(f.c);side(f.l,(q,x)=>{const dx=(x-f.c)*s,dy=q.i*t-pv,X=dx*Math.cos(th)+dy*Math.sin(th),Y=-dx*Math.sin(th)+dy*Math.cos(th)+pv+w*t*(q.j-(2*f.n-1-q.i));return[px+X,base-Y]});
+    if(w>.97){const R2=new Map(f.r.map(q=>[q.s,q])),R3=new Map(f.r.map(q=>[q.e,q]));for(const q of f.l)for(const[o,p]of[[R2.get(q.e),q.b],[R3.get(q.s),q.a]])if(o&&p===f.c){const y1=base-t*q.j,y2=base-t*o.j,bx=px-(f.lf?1:-1)*Math.min(t*.9+Math.abs(y1-y2)*.12,40);c.strokeStyle=col(p===q.b?q.e:q.s);c.lineWidth=Math.max(1.2,t*.6);c.beginPath();c.moveTo(px,y1);c.bezierCurveTo(bx,y1,bx,y2,px,y2);c.stroke()}}
+    if(w<.02){c.strokeStyle='rgba(11,37,54,.55)';c.lineWidth=1.5;c.setLineDash([4,5]);c.beginPath();c.moveTo(px,base-f.n*t-34);c.lineTo(px,base+16);c.stroke();c.setLineDash([])}
+    const y0=H-46,h0=26,ww=W-36,g=c.createLinearGradient(18,0,18+ww,0);for(let i=0;i<=8;i++)g.addColorStop(i/8,col(i/8));c.fillStyle=g;c.fillRect(18,y0,ww,h0);c.fillStyle='#0b2536';const cs=new Set();
+    const upto=(w>.5?k+1:k);shown=0;F.slice(0,upto).forEach(q=>{for(const e of q.l.concat(q.r)){if(e.a===q.c&&e.s>0||e.b===q.c&&e.e<1){const x=e.a===q.c?e.s:e.e,key=Math.round(x*1e9);if(!cs.has(key)){cs.add(key);c.fillRect(18+ww*x-.9,y0-5,1.8,h0+10)}}}});shown=cs.size}}}},
+
+{id:'hourglass',name:'Hourglass',g:'#f0dcb4',k:'#2a1a08',live:1,hook:'Somebody turns it over at random moments. How much sand is on top?',
+ rule:'The sand runs at a constant speed. Now and then, at random, the hourglass is <b>turned over</b>. The chart shows how long each level has been seen. <b>Click the picture</b> to turn it yourself.',
+ fresh:'We found no earlier example. We can prove that in the long run every level is equally likely, except for "empty".',
+ s:[S('r','Turns per running time',.1,10,.1,2),S('sp','Speed',1,200,1,3,x=>'×'+x)],
+ tries:[['Fast forward','wait, and the chart becomes flat',{sp:200}],['Nervous','turned all the time',{r:10,sp:30}],['Patient','mostly empty',{r:.3,sp:60}]],
+ make(v,R,W,H,lite){let x=1,next=R.exp(),phi=0,tag='';const B=20;let bins=new Float64Array(B),emp=0,tot=0;
+  const run=d=>{const e=Math.min(d,x);let y=x,left=e;while(left>1e-12){const b=clamp(Math.ceil(y*B-1e-9)-1,0,B-1),m=Math.min(left,y-b/B);const q=m>0?m:left;bins[b]+=q;y-=q;left-=q}emp+=d-e;tot+=d;x=Math.max(0,x-d)};
+  const turn=()=>{x=1-x;phi=1};
+  const adv=d=>{if(tag!==''+v.r){tag=''+v.r;bins.fill(0);emp=tot=0}while(d>0){const w=next/v.r;if(w>d){next-=d*v.r;run(d);return}run(w);d-=w;turn();next=R.exp()}};
+  adv(lite?4000:.01);if(lite)phi=0,x=.62;
+  return{step(dt){if(!lite)adv(dt*v.sp/5);phi=Math.max(0,phi-dt*(v.sp>15?30:2.6))},poke(a,b,first){if(first)turn()},
+   stat:()=>`The top was empty ${Math.round(emp/tot*100)}% of the time. In the long run: ${Math.round(100/(1+v.r))}%.`,
+   draw(c,W,H){const wide=W>H*1.15,gw=wide?W*.4:W,gh=wide?H:H*.58,cx=gw/2,cy=gh/2,h=Math.min(gh*.4,gw*.43),w=h*.62,ph=phi*phi*(3-2*phi);c.save();c.translate(cx,cy);c.rotate(Math.PI*ph);const nk=h*.035;
+    const bulb=d=>{c.beginPath();c.moveTo(-nk,0);c.bezierCurveTo(-nk,d*h*.3,-w,d*h*.35,-w,d*h*.75);c.lineTo(-w,d*h);c.lineTo(w,d*h);c.lineTo(w,d*h*.75);c.bezierCurveTo(w,d*h*.35,nk,d*h*.3,nk,0);c.closePath()};
+    const sand='#c4571a';for(const d of[-1,1]){c.save();bulb(d);c.fillStyle='rgba(255,255,255,.5)';c.fill();c.clip();c.fillStyle=sand;const q=Math.pow(x,.62);if(d<0)c.fillRect(-w,-h*q*.97,2*w,h*q);else c.fillRect(-w,h*(.04+.96*q),2*w,h);if(d>0&&x>0&&ph<.02)c.fillRect(-1.5,0,3,h);c.restore();bulb(d);c.lineWidth=3;c.strokeStyle='#2a1a08';c.stroke()}
+    c.fillStyle='#2a1a08';c.fillRect(-w*1.12,-h-10,w*2.24,11);c.fillRect(-w*1.12,h-1,w*2.24,11);c.restore();
+    const ox=wide?gw+10:28,ow=W-ox-24,oy=wide?H*.14:gh+16,ob=H-40,oh=ob-oy,top=Math.max(1.6,...bins.map(b=>b/tot*B),emp/tot)*1.08,m=1/(1+v.r),bw=ow/(B+2.5);c.fillStyle='#8a3a0c';const eh=oh*emp/tot/top;c.fillRect(ox,ob-eh,bw*1.5,eh);c.fillStyle=sand;for(let i=0;i<B;i++){const z=oh*bins[i]/tot*B/top;c.fillRect(ox+bw*(i+2.5)+.75,ob-z,bw-1.5,z)}
+    c.strokeStyle='#2a1a08';c.lineWidth=2;c.setLineDash([6,5]);c.beginPath();c.moveTo(ox+bw*2.5,ob-oh*(1-m)/top);c.lineTo(ox+bw*(B+2.5),ob-oh*(1-m)/top);c.moveTo(ox-3,ob-oh*m/top);c.lineTo(ox+bw*1.5+3,ob-oh*m/top);c.stroke();c.setLineDash([]);
+    if(!lite){c.fillStyle='#2a1a08';c.font='14px "Familjen Grotesk",sans-serif';c.textBaseline='top';c.textAlign='left';c.fillText('empty',ox,ob+8);c.textAlign='center';c.fillText('half full',ox+bw*(B/2+2.5),ob+8);c.textAlign='right';c.fillText('full',ox+bw*(B+2.5),ob+8)}}}}},
+
+{id:'matryoshka',name:'Matryoshka walk',g:'#f59bb6',k:'#3a0620',hook:'A walk that contains a smaller copy of itself, like a Russian doll.',
+ rule:'Step number <i>n</i> goes up or down. With some chance it <b>copies step n/2</b>, otherwise it tosses a coin. So step 100 may copy step 50, which copied step 25. The picture zooms out: each frame is twice as long as the one inside.',
+ fresh:'We found no earlier example of this walk, but the tree behind it is famous. Below 70.7% the walk spreads like an ordinary one, above it faster. We can prove that.',
+ s:[S('p','Chance of a copy',0,1,.01,.85,x=>Math.round(x*100)+'%'),S('k','Doublings',6,15,1,13)],
+ tries:[['No memory','an ordinary random walk',{p:0}],['On the border','where the behaviour changes',{p:.71}],['Faithful','the first steps decide everything',{p:.96}]],
+ make(v,R){const N=2**v.k,x=new Int8Array(N+1),Z=new Int32Array(N+1),mx=new Int32Array(N+1);for(let i=1;i<=N;i++){x[i]=i>1&&R()<v.p?x[i>>1]:R()<.5?1:-1;Z[i]=Z[i-1]+x[i];mx[i]=Math.max(mx[i-1],Math.abs(Z[i]))}let at=N;
+  return{dur:13,stat:()=>`In ${at.toLocaleString('en')} steps, the walk has gone up to ${mx[at].toLocaleString('en')} away from 0. Without copying, it would be about ${Math.round(1.2533*Math.sqrt(at)).toLocaleString('en')}.`,
+   draw(c,W,H,u){const n=2**(3+(v.k-3)*u);at=Math.min(N,Math.round(n));const j=Math.floor(Math.log2(n)+1e-9),M=mx[at]||1,X=i=>20+(W-40)*i/n,Y=z=>H/2-z/M*(H/2-26);
+    c.lineJoin='round';for(let k=0;k<6;k++){const m=2**(j-k);if(m<4)break;const a=mx[m],t=Y(a)-7,b=Y(-a)+7;c.fillStyle=`rgba(255,255,255,${k?.16:.22})`;c.strokeStyle='rgba(58,6,32,.3)';c.lineWidth=1.5;c.beginPath();c.roundRect?c.roundRect(12,t,X(m)-12,b-t,10):c.rect(12,t,X(m)-12,b-t);c.fill();c.stroke()}
+    c.strokeStyle='#a1093f';c.lineWidth=2.6;c.beginPath();c.moveTo(X(0),Y(0));const st=Math.max(1,Math.floor(at/1400));for(let i=st;i<=at;i+=st)c.lineTo(X(i),Y(Z[i]));c.stroke();c.fillStyle='#3a0620';c.beginPath();c.arc(X(at),Y(Z[at]),6,0,TAU);c.fill()}}}}
 ];
+// the order on the page
+const order='galaxy hound moth echo sunflower origami coral hourglass ant matryoshka snake time-traveller adrenaline procrastinator habit yule evolving daydream'.split(' ');
+P.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
 
 // ---------- the playground ----------
 const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),stage=$('play'),root=stage.style;
@@ -309,7 +406,7 @@ const build=mode=>{if(!W||!H)return;const n=sim&&sim.count?sim.count():0;sim=P[c
   paint();say()};
 const paint=()=>{if(!sim)return;c.save();c.clearRect(0,0,W,H);c.globalAlpha=1;sim.draw(c,W,H,u);c.restore()};
 const say=()=>{$('stat').textContent=sim.stat()};
-const loop=t=>{raf=0;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(playing&&seen&&sim){if(sim.dur&&u<1)u=Math.min(1,u+dt/sim.dur);if(sim.step)sim.step(dt);paint();if(t-statAt>200){statAt=t;say()}}wake()};
+const loop=t=>{raf=0;const dt=clamp((t-last)/1000||0,0,.05);last=t;if(playing&&seen&&sim){if(sim.dur&&u<1)u=Math.min(1,u+dt/sim.dur);if(sim.step)sim.step(dt);paint();if(t-statAt>200){statAt=t;say()}}wake()};
 const wake=()=>{if(!raf&&playing&&seen&&!document.hidden)raf=requestAnimationFrame(loop)};
 const setPlay=b=>{playing=b;$('pause').textContent=b?'Pause':'Play';last=performance.now();wake()};
 const sliders=()=>{$('sliders').innerHTML=P[cur].s.map(s=>`<div class="sl"><label for="s-${s.k}">${s.label}</label><output id="o-${s.k}" for="s-${s.k}">${fmt(s,vals[s.k])}</output><input type="range" id="s-${s.k}" data-k="${s.k}" min="${s.min}" max="${s.max}" step="${s.step}" value="${vals[s.k]}"></div>`).join('')};

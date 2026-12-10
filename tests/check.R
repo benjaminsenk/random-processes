@@ -426,6 +426,63 @@ check_mean("no pull: distance to the nearest of n random points", A, 1)
 p <- coral_points(500, 0.8)
 check("landed at 1/5 of the distance", max(abs(sqrt(p$dx^2 + p$dy^2) - 0.2 * p$arrival)) < 1e-9)
 
+cat("8.6 Matryoshka walk\n")
+for (q in c(0.4, 0.9)) {
+  X <- matryoshka_walk(127, q, 4000)
+  cdf <- pmf_cdf(matryoshka_pmf(7, q))
+  check_law(paste("position after 127 steps, p =", q), (X[128, ] + 127) / 2, cdf)
+  check_mean(paste("variance after 90 steps, p =", q), X[91, ]^2, matryoshka_var(90, q))
+}
+pmf <- matryoshka_pmf(7, 0.8)
+check("variance agrees with the exact distribution", abs(sum(seq(-127, 127, 2)^2 * pmf) / matryoshka_var(127, 0.8) - 1) < 1e-9)
+check("p above 0.707: variance grows like n^(2 + 2 log2 p)",
+      abs(log2(matryoshka_var(2^13 - 1, 0.9) / matryoshka_var(2^12 - 1, 0.9)) - (2 + 2 * log2(0.9))) < 0.01)
+
+cat("8.7 Bloodhound\n")
+foxes <- lapply(1:10, function(i) fox_walk(8))
+check("no nose: the exact mean is the number of steps of the fox",
+      all(vapply(foxes, function(f) abs(hunt_mean(f, 0) / f$n - 1) < 1e-8, TRUE)))
+f <- foxes[[1]]
+V <- replicate(3000, tabulate(hunt(f, 0), max(f$id)))
+v <- tabulate(f$id, max(f$id))
+check_mean("visits of the hound to the place the fox liked most", V[which.max(v), ], max(v))
+check_mean("half a nose: simulation and exact mean", replicate(3000, length(hunt(f, 0.5)) - 1), hunt_mean(f, 0.5))
+erase <- function(p) { out <- integer(0); for (s in p) out <- c(if (s %in% out) out[seq_len(match(s, out) - 1)] else out, s); out }
+check("perfect nose: the loop erasure of the fox's path",
+      all(vapply(foxes, function(f) identical(as.integer(hunt(f, 1)), as.integer(erase(f$id))), TRUE)))
+
+cat("8.8 Hourglass\n")
+for (r in c(0.5, 3)) {
+  x <- replicate(4000, hourglass_at(hourglass_run(r, 2, 40), 40, 2))
+  check_mean(paste("top is empty, rate", r), x == 0, hourglass_empty(r, 2))
+  check_continuous(paste("otherwise uniform, rate", r), x[x > 0], punif)
+}
+
+cat("8.9 Moth\n")
+for (a in c(30, 88, 140)) {
+  end <- replicate(4000, log(Mod(moth_path(10, a, 50, 0.3)[11])))
+  check_mean(paste("drift at", a, "degrees"), end / 10, moth_drift(a, 50, 0.3))
+}
+check("totally drunk: no drift at all", abs(moth_drift(20, 1000, 0.3)) < 1e-12)
+
+cat("8.10 Origami\n")
+s <- replicate(4000, { o <- origami(6); c(length(o$crease) - 2, o$length[7]) })
+check_mean("creases after 6 folds", s[1, ], origami_creases(6))
+check_mean("length after 6 folds", s[2, ], 0.75^6)
+o <- origami(7)
+x <- (seq_len(20000) - 0.5) / 20000 * o$length[8]
+check("no paper is lost", abs(mean(layers(o, x)) * o$length[8] - 1) < 0.01)
+check("in half: 2^n - 1 creases", length(origami(8, half = TRUE)$crease) - 2 == 255)
+
+cat("8.11 Sunflower\n")
+s <- sunflower(800, 20, 3)
+check("no new colours", all(s$colour <= 20))
+check("one parent: no randomness", identical(sunflower(500, 20, 1)$colour, sunflower(500, 20, 1)$colour))
+co <- replicate(20, c(rim_colours(sunflower(1500, 30)$colour, 1500), rim_colours(cactus(6000, 30), 6000, 30)))
+check("more colours survive than on a cactus", mean(co[1, ]) > 2 * mean(co[2, ]))
+m <- sunflower(1020, 20, 3, 0.1)$colour
+check_mean("new colours", m[21:1020] == 21:1020, 0.1)
+
 cat("9.1 Procrastinator\n")
 for (e in c(0.7, 2)) {
   p <- paths_of(function() procr_path(e, 1.5, 60))

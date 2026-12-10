@@ -51,4 +51,4 @@ Exactly, piece of work by piece of work, with the formula $xU^{1/c}$.
 **Try:** `eagerness <- 0.3`. A serious case: most work is done at the very last moment.
 
 ---
-[← 8.5 Coral process](../../8-new-processes/8.5-coral) · [All chapters](../../README.md) · Next: [9.2 Time traveller →](../9.2-time-traveller)
+[← 8.11 Sunflower](../../8-new-processes/8.11-sunflower) · [All chapters](../../README.md) · Next: [9.2 Time traveller →](../9.2-time-traveller)

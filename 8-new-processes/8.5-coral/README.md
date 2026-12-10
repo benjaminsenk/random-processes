@@ -62,4 +62,4 @@ As in the definition. Every newcomer compares itself with all earlier points.
 **Try:** `pull <- 0.6`. A weak pull gives small clusters instead of branches.
 
 ---
-[← 8.4 Evolving Galton–Watson process](../8.4-evolving-galton-watson) · [All chapters](../../README.md) · Next: [9.1 Procrastinator →](../../9-bizarre-processes/9.1-procrastinator)
+[← 8.4 Evolving Galton–Watson process](../8.4-evolving-galton-watson) · [All chapters](../../README.md) · Next: [8.6 Matryoshka walk →](../8.6-matryoshka)

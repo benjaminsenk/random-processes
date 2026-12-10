@@ -2,9 +2,9 @@
 
 ### ▶ [Open the interactive website](https://benjaminsenk.github.io/random-processes/)
 
-Play with twelve invented random processes in your browser: move the sliders and watch what happens.
+Play with eighteen invented random processes in your browser: move the sliders and watch what happens.
 
-Simulations of random processes in R, with one chapter for each process. There are 54 so far, in 9 families. A chapter explains the process, simulates it, and compares the simulation with the theory.
+Simulations of random processes in R, with one chapter for each process. There are 60 so far, in 9 families. A chapter explains the process, simulates it, and compares the simulation with the theory.
 
 ## Chapters
 
@@ -65,6 +65,12 @@ Simulations of random processes in R, with one chapter for each process. There a
 | 8.3 | [Echo process](8-new-processes/8.3-echo) | ★★☆ | continuous | exactly Poisson, unless you look at two time scales at once |
 | 8.4 | [Evolving Galton–Watson process](8-new-processes/8.4-evolving-galton-watson) | ★★★ | discrete | a dying population saved by evolution |
 | 8.5 | [Coral process](8-new-processes/8.5-coral) | ★★★ | 2D | random points that grow into a coral |
+| 8.6 | [Matryoshka walk](8-new-processes/8.6-matryoshka) | ★★☆ | discrete | a walk whose every doubling repeats its own past |
+| 8.7 | [Bloodhound](8-new-processes/8.7-bloodhound) | ★★☆ | discrete | a hound without a nose, and why it is exactly as fast as the fox |
+| 8.8 | [Hourglass](8-new-processes/8.8-hourglass) | ★☆☆ | continuous | turned at random times, it shows every level equally often |
+| 8.9 | [Moth](8-new-processes/8.9-moth) | ★★☆ | discrete | how drunk must a moth be to escape the lamp? |
+| 8.10 | [Origami](8-new-processes/8.10-origami) | ★★☆ | discrete | a strip of paper, folded again and again at random |
+| 8.11 | [Sunflower](8-new-processes/8.11-sunflower) | ★★★ | 2D | colours that survive because the flower grows |
 | **9** | **[Bizarre processes](9-bizarre-processes)** | | | **Strange rules, strange behaviour** |
 | 9.1 | [Procrastinator](9-bizarre-processes/9.1-procrastinator) | ★★☆ | continuous | works only under pressure, and then moves the deadline |
 | 9.2 | [Time traveller](9-bizarre-processes/9.2-time-traveller) | ★★☆ | discrete, more or less | a random walk that goes back and changes its own past |
@@ -109,6 +115,9 @@ flowchart LR
     EC[8.3 Echo]
     RY[8.2 Yule, random rate]
     EV[8.4 Evolving Galton-Watson]
+    MA[8.6 Matryoshka walk]
+    HO[8.7 Bloodhound]
+    HG[8.8 Hourglass]
   end
   subgraph S9 [9 Bizarre]
     GA[9.5 Galaxy]
@@ -128,11 +137,15 @@ flowchart LR
   G -->|inherited fitness| EV
   EC -->|in the plane| GA
   W -->|time machine| TT
+  W -->|steps have echoes| MA
+  EC -->|as a walk| MA
+  W -->|follow the trail| HO
+  P -->|times of the turns| HG
 ```
 
 ## The atlas
 
-Our twelve invented processes (chapters 8 and 9) as a small picture book, one page each: [**An Atlas of Invented Random Processes** (PDF)](paper/atlas/atlas.pdf). It is written in LaTeX, in [`paper/atlas`](paper/atlas).
+Our first twelve invented processes (chapters 8.1 to 8.5, and 9) as a small picture book, one page each: [**An Atlas of Invented Random Processes** (PDF)](paper/atlas/atlas.pdf). It is written in LaTeX, in [`paper/atlas`](paper/atlas).
 
 ## The paper
 

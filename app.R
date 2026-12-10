@@ -339,6 +339,42 @@ chapter("8 New processes", "8.5 Coral",
        n = num("Points", 500, 4000, 4000, 500)),
   function(v) coral_draw(v$pull, v$n, n_sim = 3))
 
+chapter("8 New processes", "8.6 Matryoshka walk",
+  list(p = num("Probability of a copy", 0, 1, 0.9, 0.05),
+       k = num("Doublings", 6, 12, 10, 1),
+       n_paths = num("Paths drawn", 1, 50, 10, 1)),
+  function(v) matryoshka_draw(v$p, v$k, v$n_paths, n_sim = 500))
+
+chapter("8 New processes", "8.7 Bloodhound",
+  list(radius = num("Radius", 4, 14, 10, 1),
+       nose = num("Nose", 0, 1, 0.5, 0.1)),
+  function(v) hound_draw(v$radius, v$nose, n_sim = 300))
+
+chapter("8 New processes", "8.8 Hourglass",
+  list(rate = num("Turns per unit of time", 0.1, 5, 1, 0.1),
+       full = num("Running time", 0.5, 5, 2, 0.5),
+       t_max = num("Time horizon", 5, 50, 30, 5)),
+  function(v) hourglass_draw(v$rate, v$full, v$t_max, n_sim = 2000))
+
+chapter("8 New processes", "8.9 Moth",
+  list(angle = num("Angle to the lamp", 0, 180, 75, 1),
+       noise = num("Error", 0, 180, 40, 5),
+       hop = num("Step length", 0.02, 0.5, 0.1, 0.02),
+       n = num("Steps", 100, 2000, 600, 100)),
+  function(v) moth_draw(v$angle, v$noise, v$hop, v$n))
+
+chapter("8 New processes", "8.10 Origami",
+  list(n = num("Folds", 1, 14, 8, 1)),
+  function(v) origami_draw(v$n, n_sim = 2000))
+
+chapter("8 New processes", "8.11 Sunflower",
+  list(n = num("Seeds", 500, 3000, 1500, 250),
+       founders = num("Founders", 5, 100, 30, 5),
+       parents = num("Parents", 1, 6, 3, 1),
+       mutation = num("Mutation", 0, 0.1, 0, 0.005),
+       angle = num("Angle", 90, 180, 137.5, 0.1)),
+  function(v) sunflower_draw(v$n, v$founders, v$parents, v$mutation, v$angle, n_sim = 2))
+
 chapter("9 Bizarre processes", "9.1 Procrastinator",
   list(eagerness = num("Eagerness", 0.2, 5, 1, 0.2),
        delay = num("Mean postponement", 0.5, 3, 1, 0.5),
