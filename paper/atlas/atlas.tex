@@ -1,0 +1,239 @@
+% An atlas of twelve invented random processes.
+% Build, from this folder:  latexmk -pdf atlas.tex
+% The pictures are drawn by figures.R.
+\documentclass[11pt,a4paper]{article}
+
+% ---- Authors: change this line -------------------------------------------------
+\newcommand{\atlasauthors}{The \emph{random-processes} project}
+% --------------------------------------------------------------------------------
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,mathpazo}
+\usepackage[a4paper,left=25mm,right=25mm,top=24mm,bottom=24mm,headsep=8mm]{geometry}
+\usepackage{microtype,graphicx,xcolor,enumitem,fancyhdr,titlesec,array}
+\usepackage[hidelinks,pdftitle={An Atlas of Invented Random Processes}]{hyperref}
+\urlstyle{same}
+\graphicspath{{figures/}}
+\definecolor{blue}{HTML}{1B5FB0}
+\definecolor{grey}{HTML}{666666}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt}
+\setlist{nosep,leftmargin=1.5em,itemsep=2pt,topsep=2pt}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\small\color{grey}\thepage}
+\newcommand{\var}[1]{\textit{#1}}
+
+% \process{name}{group}{one sentence}{definition}{picture}{width}{caption}{relatives}
+\newcounter{process}
+\newcommand{\process}[8]{%
+  \clearpage\refstepcounter{process}%
+  \addcontentsline{toc}{subsection}{\protect\numberline{\theprocess}#1}%
+  {\small\color{blue}\textsc{#2}}\par\vspace{-3pt}
+  {\LARGE\bfseries \theprocess\quad #1}\par\vspace{2pt}
+  {\itshape #3}\par\vspace{4pt}
+  {\color{blue}\bfseries Definition.}\enspace #4\par
+  \vfill
+  \begin{center}\includegraphics[width=#6]{#5}\end{center}
+  \vspace{-4pt}
+  {\small\color{blue}\bfseries The picture.}\enspace{\small #7}\par
+  \vfill
+  {\small\color{blue}\bfseries Relatives.}\enspace{\small #8}\par
+}
+
+\begin{document}
+\thispagestyle{empty}
+\vspace*{4mm}
+\begin{center}
+  {\fontsize{32}{37}\selectfont\bfseries An Atlas of\\[2pt] Invented Random Processes\par}
+  \vspace{5mm}
+  {\Large\itshape Twelve strange rules, and what they draw\par}
+  \vspace{11mm}
+  \includegraphics[width=122mm]{coral}\par
+  \vspace{11mm}
+  {\large \atlasauthors\par}
+  \vspace{2mm}
+  {\color{grey}December 2026\par\url{https://github.com/benjaminsenk/random-processes}\par}
+\end{center}
+\clearpage
+
+{\LARGE\bfseries About this atlas}
+
+A random process is a rule with some luck in it. Change the rule a little, and the process may do something nobody expected. This atlas shows twelve such rules. Each has one page: a definition, a picture, and its closest relatives in the literature. There are no theorems here, only an invitation to look.
+
+\textbf{The pictures} are simulations. The program for each of them, in the language R, is in our repository. There you can change all parameters, and find what we know so far about each process.
+
+\textbf{How new are they?} We did not take these rules from a book, but that does not mean that nobody had them before. For most of them we searched the literature, though only briefly. Some turned out to be close to known processes, and we say so. Where we found nothing, we say that too; it may only mean that we did not know where to look. If you recognise one of them, please tell us.
+
+\textbf{How it was made.} The atlas was made together with Claude, an artificial intelligence by Anthropic. It proposed most of the rules, and wrote the programs and the text.
+
+\textbf{Notation.} $\mathrm{Exp}(\lambda)$ is the exponential distribution with rate $\lambda$ (and mean $1/\lambda$), $N(0,1)$ is the standard normal distribution, and a \emph{Poisson process} with rate $\lambda$ scatters points at random, on average $\lambda$ per unit of time or area. Random choices are independent of each other unless we say otherwise.
+
+\vspace{4mm}
+{\LARGE\bfseries Contents}
+
+\makeatletter
+\renewcommand{\l@section}[2]{\vspace{5pt}{\color{blue}\textsc{#1}}\par\vspace{-3pt}}
+\renewcommand{\l@part}[2]{\vspace{5pt}{\color{blue}\textsc{#1}}\dotfill #2\par}
+\renewcommand{\l@subsection}[2]{\hspace*{4mm}#1\dotfill #2\par\vspace{-3pt}}
+\renewcommand{\numberline}[1]{\makebox[8mm][l]{#1}}
+\@starttoc{toc}
+\makeatother
+\newcommand{\group}[1]{\clearpage\addcontentsline{toc}{section}{#1}}
+
+% ================================================================================
+\group{Points in time}
+\process{Habit}{Points in time}
+{You visit a friend after some days. Out of habit, you often come back after exactly the same number of days.}
+{Let $0 \le h < 1$ and $\lambda > 0$. The first waiting time $W_1$ is $\mathrm{Exp}(\lambda)$. For $n \ge 1$,
+\[ W_{n+1} = \begin{cases} W_n & \text{with probability } h,\\ \text{a new } \mathrm{Exp}(\lambda) \text{ number} & \text{with probability } 1-h. \end{cases} \]
+The points of the process are the times $W_1,\; W_1 + W_2,\; W_1 + W_2 + W_3, \dots$}
+{habit}{\textwidth}
+{Four processes with $\lambda = 1$. Without habit ($h=0$) this is the ordinary Poisson process. The stronger the habit, the longer the stretches of equal distances.}
+{Random sequences that repeat their last value with a fixed probability were studied by Jacobs and Lewis~\cite{jacobs}. Here such a sequence is used as waiting times, so this process is hardly new.}
+
+\process{Echo}{Points in time}
+{History repeats itself, but more and more slowly.}
+{Let $r > 1$, $0 \le p \le 1$ and $\lambda > 0$. \emph{Original} points form a Poisson process with rate $\lambda$ on $(0, \infty)$. Every point at time $t$, whether original or echo, has an \emph{echo} at time $rt$ with probability $p$. The process consists of all original points and all echoes.
+
+So if $r = 2$, then what happened on day 3 may happen again on day 6, then on day 12, on day 24, and so on, until an echo fails to come.}
+{echo}{\textwidth}
+{Each row is one original point and its echoes ($\lambda = 2$, $p = 0.85$, $r = 2$). Since time is drawn on a logarithmic scale, echoes are equally spaced. The bottom row shows what an observer sees.}
+{Processes in which points have clusters of companions go back to Neyman and Scott~\cite{neyman}. There the companions come after random delays that are \emph{added}; here the time is \emph{multiplied}. We found no earlier example of this rule.}
+
+\process{Procrastinator}{Points in time}
+{You work only under pressure. And each time you do, you ask for more time, and get it.}
+{Let $c > 0$ and $\mu > 0$. Let $X_t > 0$ be the time that is left until the deadline.
+\begin{itemize}
+\item $X_t$ falls at speed 1.
+\item At rate $c / X_t$, some work is done. At that moment $X_t$ jumps up by an exponential amount with mean $\mu$: the deadline is moved.
+\end{itemize}}
+{procrastinator}{\textwidth}
+{One procrastinator, with $c = \mu = 1$. Some work is done at each orange point, and the dotted lines are the extensions of the deadline.}
+{Processes that move steadily and jump at random are called \emph{piecewise deterministic Markov processes}, after Davis~\cite{davis}. This is an example of one.}
+
+% ================================================================================
+\group{Populations}
+\process{Yule with a random rate}{Populations}
+{Bacteria of an unknown species are growing. Some species grow fast, others slowly. Which one is it?}
+{Choose a birth rate $B$ at random, once: $B \sim \mathrm{Exp}(b)$. Then start with one individual. Every individual gives birth to a new one at rate $B$, independently of the others, and nobody ever dies. The process $Y_t$ is the number of individuals at time $t$.}
+{yule}{\textwidth}
+{Sixty populations, each with its own birth rate ($b = 1$). The darker the line, the higher the rate.}
+{With a \emph{fixed} birth rate this is the process of Yule~\cite{yule}. He also used an exponential random variable, but as the \emph{time} for which the process runs. This leads to the distribution named after Yule and Simon~\cite{simon}.}
+
+\process{Evolving Galton--Watson}{Populations}
+{A family is dying out, because its members have too few children. Can evolution save it?}
+{Let $m_0 > 0$ and $\sigma \ge 0$. Every individual has a \emph{fitness} $m$, and a Poisson distributed number of children with mean $m$. Each child inherits the fitness of its parent, with a mutation:
+\[ m_{\text{child}} = m_{\text{parent}} \cdot e^{\sigma Z}, \qquad Z \sim N(0,1) . \]
+The first individual has fitness $m_0$.}
+{evolving}{0.97\textwidth}
+{A family that was nearly lost: one line of descent survived, and grew when its fitness rose (blue) above 1 (grey). Here $m_0 = 0.9$ and $\sigma = 0.12$. We chose this family from many; most of the others die out.}
+{Without mutation this is the Galton--Watson process. Biologists call a survival like this \emph{evolutionary rescue}~\cite{rescue}, and there is a large literature on branching processes with mutation. This is also a special branching random walk~\cite{biggins}.}
+
+% ================================================================================
+\group{Walks}
+\process{Adrenaline walk}{Walks}
+{Going on in the same direction is exciting: go faster. Turning around is scary: slow down.}
+{Let $g > 1$. The walker starts at 0 on a line. The direction of each step is decided by a fair coin. The first step has length 1. After that, a step
+\begin{itemize}
+\item in the same direction as the last one is $g$ times \emph{longer} than it,
+\item in the opposite direction is $g$ times \emph{shorter} than it.
+\end{itemize}}
+{adrenaline}{\textwidth}
+{Six walks of 600 steps, with $g = 1.2$. Time goes from left to right, and the grey line is the start. Each walk is drawn on its own scale. The flat parts are not rest: the steps are just too small to be seen.}
+{The closest relative we found is its opposite: a walk with memory that \emph{shortens} the next step in the direction of the last one~\cite{turban}.}
+
+\process{Time traveller}{Walks}
+{A walker with a time machine goes back and changes its own past.}
+{Let $0 < u < 1$. The state of the process is a \emph{history}, a list of positions $(S_0, S_1, \dots, S_D)$, where $D$ is today's date. It starts with $D = 0$ and $S_0 = 0$. In each step,
+\begin{itemize}
+\item with probability $u$, choose one of the dates $0, 1, \dots, D$, all equally likely. It becomes today, and all later days are erased from the history;
+\item otherwise, live one more day: $D$ grows by 1, and the new position is $S_D = S_{D-1} \pm 1$, with equal probability.
+\end{itemize}}
+{time-traveller}{\textwidth}
+{The life of one traveller, with $u = 0.04$. Blue is the history as it finally stands. Grey are the timelines that were erased.}
+{Random walks that jump back to an earlier place have been studied in many forms, for example with a preference for places visited often~\cite{boyer}. In those we found, the memory of the past is kept. We found none in which it is erased.}
+
+\process{Snake}{Walks}
+{The old game on the phone, played by pure chance.}
+{The head of the snake walks on the square grid. In each step it goes straight on, left or right, each with probability $1/3$, but never straight back. The tail stays where it is, so the snake becomes one cell longer.
+
+If the head enters a cell of its own body, the snake bites off everything behind that cell. What remains is the loop that it has just closed.}
+{snake}{\textwidth}
+{Twelve snakes, each shown just before the next step shortens it, tail light and head orange. They all had at least 24 cells.}
+{In the \emph{loop-erased random walk} of Lawler~\cite{lawler}, the loop is thrown away and the rest is kept. The snake does the opposite. We found no earlier example.}
+
+\process{Drunk ant}{Walks}
+{The most famous ant in mathematics has had a drink.}
+{Let $0 \le \varepsilon \le 1$. An ant stands on an infinite grid of white cells. In each step,
+\begin{enumerate}
+\item it turns right if its cell is white, and left if it is black; but with probability $\varepsilon$ it makes a mistake and turns the wrong way;
+\item it changes the colour of its cell (from white to black, or from black to white);
+\item it goes one cell forward.
+\end{enumerate}}
+{ant}{\textwidth}
+{Four ants after 12\,500 steps, started at the cross. Cells that are black in the definition are drawn in blue. The sober ant ($\varepsilon = 0$) has built its famous highway. The last one ($\varepsilon = 0.5$) ignores the colours altogether.}
+{The sober ant is due to Langton~\cite{langton}. Many variants have been studied; the closest one we found ignores the rule in every $N$-th step and goes straight on~\cite{tokarz}.}
+
+% ================================================================================
+\group{The plane}
+\process{Galaxy}{The plane}
+{Stars that echo, and turn a little each time.}
+{Let $r > 1$, $0 \le p \le 1$, and let $\theta$ be an angle. \emph{Original} stars form a Poisson process in a disc around the centre of the plane. Every star, whether original or echo, at distance $d$ from the centre and at angle $a$, has an \emph{echo} at distance $rd$ and angle $a + \theta$, with probability $p$. The galaxy consists of all original stars and all echoes.}
+{galaxy}{\textwidth}
+{Four galaxies, with $(r, \theta)$ equal to $(1.02,\ 0.055)$ in the large picture and $(1.015,\ 0.03)$, $(1.012,\ -0.035)$ and $(1.06,\ 0)$ in the small ones, from top to bottom. Only the part within distance 1 is shown. For beauty, each star is moved by a small random amount.}
+{This is the Echo process (number 2) in the plane. Astronomers have models in which the random birth of stars makes spiral galaxies~\cite{gerola}, but they work quite differently.}
+
+\process{Coral}{The plane}
+{Each point is drawn to its nearest neighbour. We expected round clusters.}
+{Let $0 \le \alpha < 1$. The first point is placed uniformly at random in a square. Each later point
+\begin{enumerate}
+\item lands at a uniformly random place in the square,
+\item finds the nearest earlier point,
+\item jumps the share $\alpha$ of the way towards it, and stays there forever.
+\end{enumerate}
+Opposite sides of the square are glued together, so there is no edge.}
+{coral}{0.85\textwidth}
+{12\,000 points with $\alpha = 0.95$. Each is joined to the point that it jumped towards. Early points are light, late ones dark.}
+{The \emph{rapidly-exploring random tree}, an algorithm from robotics~\cite{lavalle}, grows towards random places in steps of fixed length. A famous relative in physics is diffusion-limited aggregation~\cite{witten}. We found no earlier example of our rule.}
+
+\process{Daydream}{The plane}
+{Colours copy each other, and never quite get it right.}
+{Let $\sigma \ge 0$. Every cell of a square canvas has a \emph{hue}, which is an angle on the colour wheel. At the start, all hues are uniformly random. In each sweep, all cells at the same time
+\begin{enumerate}
+\item choose one of five cells, themselves or one of the four neighbours, all equally likely,
+\item copy the hue that it had, and add an error $\sigma Z$, with $Z \sim N(0,1)$.
+\end{enumerate}
+Opposite sides of the canvas are glued together.}
+{daydream}{0.84\textwidth}
+{One canvas of $120 \times 120$ cells, with $\sigma = 0.06$.}
+{Without errors this is a form of the \emph{voter model}~\cite{clifford,holley}. A voter model with opinions on a circle and imperfect copying, but without geometry, was studied in~\cite{vazquez}.}
+
+% ================================================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{part}{References}
+\renewcommand{\refname}{\LARGE References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}
+\bibitem{biggins} J.~D. Biggins, Martingale convergence in the branching random walk, \emph{Journal of Applied Probability} 14 (1977), 25--37.
+\bibitem{boyer} D.~Boyer, C.~Solis-Salas, Random walks with preferential relocations to places visited in the past and their application to biology, \emph{Physical Review Letters} 112 (2014), 240601.
+\bibitem{clifford} P.~Clifford, A.~Sudbury, A model for spatial conflict, \emph{Biometrika} 60 (1973), 581--588.
+\bibitem{davis} M.~H.~A. Davis, Piecewise-deterministic Markov processes: a general class of non-diffusion stochastic models, \emph{Journal of the Royal Statistical Society B} 46 (1984), 353--388.
+\bibitem{gerola} H.~Gerola, P.~E. Seiden, Stochastic star formation and spiral structure of galaxies, \emph{The Astrophysical Journal} 223 (1978), 129--135.
+\bibitem{rescue} R.~Gomulkiewicz, R.~D. Holt, When does evolution by natural selection prevent extinction?, \emph{Evolution} 49 (1995), 201--207.
+\bibitem{holley} R.~A. Holley, T.~M. Liggett, Ergodic theorems for weakly interacting infinite systems and the voter model, \emph{The Annals of Probability} 3 (1975), 643--663.
+\bibitem{jacobs} P.~A. Jacobs, P.~A.~W. Lewis, Discrete time series generated by mixtures. I: Correlational and runs properties, \emph{Journal of the Royal Statistical Society B} 40 (1978), 94--105.
+\bibitem{langton} C.~G. Langton, Studying artificial life with cellular automata, \emph{Physica D} 22 (1986), 120--149.
+\bibitem{lavalle} S.~M. LaValle, \emph{Rapidly-exploring random trees: a new tool for path planning}, Technical Report 98-11, Iowa State University, 1998.
+\bibitem{lawler} G.~F. Lawler, A self-avoiding random walk, \emph{Duke Mathematical Journal} 47 (1980), 655--693.
+\bibitem{neyman} J.~Neyman, E.~L. Scott, Statistical approach to problems of cosmology, \emph{Journal of the Royal Statistical Society B} 20 (1958), 1--43.
+\bibitem{simon} H.~A. Simon, On a class of skew distribution functions, \emph{Biometrika} 42 (1955), 425--440.
+\bibitem{tokarz} P.~Tokarz, Dynamics of Langton's ant allowed to periodically go straight, arXiv:1807.08789, 2018.
+\bibitem{turban} L.~Turban, On a random walk with memory and its relation to Markovian processes, arXiv:1005.3896, 2010.
+\bibitem{vazquez} F.~Vazquez, E.~S. Loscar, G.~Baglietto, Multistate voter model with imperfect copying, \emph{Physical Review E} 100 (2019), 042301.
+\bibitem{witten} T.~A. Witten, L.~M. Sander, Diffusion-limited aggregation, a kinetic critical phenomenon, \emph{Physical Review Letters} 47 (1981), 1400--1403.
+\bibitem{yule} G.~U. Yule, A mathematical theory of evolution, based on the conclusions of Dr.~J.~C. Willis, F.R.S., \emph{Philosophical Transactions of the Royal Society B} 213 (1925), 21--87.
+\end{thebibliography}
+\end{document}

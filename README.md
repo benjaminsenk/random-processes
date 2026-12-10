@@ -126,6 +126,10 @@ flowchart LR
   W -->|time machine| TT
 ```
 
+## The atlas
+
+Our twelve invented processes (chapters 8 and 9) as a small picture book, one page each: [**An Atlas of Invented Random Processes** (PDF)](paper/atlas/atlas.pdf). It is written in LaTeX, in [`paper/atlas`](paper/atlas).
+
 ## How to run
 
 You need [R](https://cran.r-project.org). The chapters use no extra packages.

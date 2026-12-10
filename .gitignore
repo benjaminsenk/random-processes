@@ -4,3 +4,9 @@
 .Rapp.history
 Rplots.pdf
 .DS_Store
+*.aux
+*.log
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
