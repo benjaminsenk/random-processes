@@ -2,9 +2,9 @@
 
 ### ▶ [Open the interactive website](https://benjaminsenk.github.io/random-processes/)
 
-Play with eighteen invented random processes in your browser: move the sliders and watch what happens.
+Play with twenty-four invented random processes in your browser: move the sliders and watch what happens.
 
-Simulations of random processes in R, with one chapter for each process. There are 60 so far, in 9 families. A chapter explains the process, simulates it, and compares the simulation with the theory.
+Simulations of random processes in R, with one chapter for each process. There are 66 so far, in 9 families. A chapter explains the process, simulates it, and compares the simulation with the theory.
 
 ## Chapters
 
@@ -71,6 +71,12 @@ Simulations of random processes in R, with one chapter for each process. There a
 | 8.9 | [Moth](8-new-processes/8.9-moth) | ★★☆ | discrete | how drunk must a moth be to escape the lamp? |
 | 8.10 | [Origami](8-new-processes/8.10-origami) | ★★☆ | discrete | a strip of paper, folded again and again at random |
 | 8.11 | [Sunflower](8-new-processes/8.11-sunflower) | ★★★ | 2D | colours that survive because the flower grows |
+| 8.12 | [Drunk planet](8-new-processes/8.12-drunk-planet) | ★★★ | 2D | a planet that staggers, and how long until the sun loses it |
+| 8.13 | [Monkey with a backspace key](8-new-processes/8.13-monkey) | ★★☆ | discrete | a monkey that must not only write, but also delete |
+| 8.14 | [Burning bridges](8-new-processes/8.14-burning-bridges) | ★★☆ | discrete | burn all bridges behind you, and you are safe |
+| 8.15 | [Love chase](8-new-processes/8.15-love-chase) | ★☆☆ | continuous | everybody runs after somebody, and only a few matter |
+| 8.16 | [Spider](8-new-processes/8.16-spider) | ★★☆ | discrete | a web that catches itself |
+| 8.17 | [Drunk sailors](8-new-processes/8.17-drunk-sailors) | ★★☆ | continuous | does a larger crew make a ship safer? |
 | **9** | **[Bizarre processes](9-bizarre-processes)** | | | **Strange rules, strange behaviour** |
 | 9.1 | [Procrastinator](9-bizarre-processes/9.1-procrastinator) | ★★☆ | continuous | works only under pressure, and then moves the deadline |
 | 9.2 | [Time traveller](9-bizarre-processes/9.2-time-traveller) | ★★☆ | discrete, more or less | a random walk that goes back and changes its own past |
@@ -118,6 +124,10 @@ flowchart LR
     MA[8.6 Matryoshka walk]
     HO[8.7 Bloodhound]
     HG[8.8 Hourglass]
+    BU[8.14 Burning bridges]
+    MO[8.13 Monkey]
+    SA[8.17 Drunk sailors]
+    PL[8.12 Drunk planet]
   end
   subgraph S9 [9 Bizarre]
     GA[9.5 Galaxy]
@@ -141,6 +151,10 @@ flowchart LR
   EC -->|as a walk| MA
   W -->|follow the trail| HO
   P -->|times of the turns| HG
+  W -->|no way back| BU
+  W -->|on a keyboard| MO
+  O -->|a whole crew| SA
+  B -->|energy of an orbit| PL
 ```
 
 ## The atlas

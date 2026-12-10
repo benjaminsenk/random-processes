@@ -57,4 +57,4 @@ One seed at a time. Only the last few rows can be near, so only these are search
 **Try:** `angle <- 137.4` or `angle <- 135` (a different flower), `mutation <- 0.01` (new colours).
 
 ---
-[← 8.10 Origami](../8.10-origami) · [All chapters](../../README.md) · Next: [9.1 Procrastinator →](../../9-bizarre-processes/9.1-procrastinator)
+[← 8.10 Origami](../8.10-origami) · [All chapters](../../README.md) · Next: [8.12 Drunk planet →](../8.12-drunk-planet)

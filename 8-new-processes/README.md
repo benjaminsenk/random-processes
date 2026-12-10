@@ -15,5 +15,11 @@ Processes made for this repository: some change a parameter of a known process i
 | 8.9 | [Moth](8.9-moth) | ★★☆ | how drunk must a moth be to escape the lamp? |
 | 8.10 | [Origami](8.10-origami) | ★★☆ | a strip of paper, folded again and again at random |
 | 8.11 | [Sunflower](8.11-sunflower) | ★★★ | colours that survive because the flower grows |
+| 8.12 | [Drunk planet](8.12-drunk-planet) | ★★★ | a planet that staggers, and how long until the sun loses it |
+| 8.13 | [Monkey with a backspace key](8.13-monkey) | ★★☆ | a monkey that must not only write, but also delete |
+| 8.14 | [Burning bridges](8.14-burning-bridges) | ★★☆ | burn all bridges behind you, and you are safe |
+| 8.15 | [Love chase](8.15-love-chase) | ★☆☆ | everybody runs after somebody, and only a few matter |
+| 8.16 | [Spider](8.16-spider) | ★★☆ | a web that catches itself |
+| 8.17 | [Drunk sailors](8.17-drunk-sailors) | ★★☆ | does a larger crew make a ship safer? |
 
 [← All chapters](../README.md)

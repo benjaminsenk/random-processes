@@ -483,6 +483,61 @@ check("more colours survive than on a cactus", mean(co[1, ]) > 2 * mean(co[2, ])
 m <- sunflower(1020, 20, 3, 0.1)$colour
 check_mean("new colours", m[21:1020] == 21:1020, 0.1)
 
+cat("8.12 Drunk planet\n")
+p <- planet_look(rep(-0.7, 40000), rep(0.6, 40000))
+v2 <- p$vr^2 + p$vt^2
+check("energy is right everywhere", max(abs(v2 / 2 - 1 / p$r + 0.7)) < 1e-6)
+check_mean("mean of speed squared is -2 x energy", v2, 1.4)
+check_mean("a kick adds kick^2 on average", ((p$vt + 0.3 * rnorm(40000))^2 + (p$vr + 0.3 * rnorm(40000))^2) / 2 - v2 / 2, 0.09)
+life <- planet_life(1500, 0.02, 10000)
+for (q in c(0.25, 0.5, 0.75)) check_mean(paste("life, quantile", q), life <= planet_mean_life(0.02) / qgamma(1 - q, 2), q)
+
+cat("8.13 Monkey with a backspace key\n")
+for (b in c(0.3, 0.4)) check_mean(paste("ever writes the word, b =", b), is.finite(monkey_keys(20000, 2, 3, b, 2000)), monkey_prob(2, 3, b))
+for (b in c(0.6, 0.8)) check_mean(paste("mean number of keys, b =", b), monkey_keys(4000, 2, 3, b, 50000), monkey_mean(2, 3, b))
+check("certain from one half on", all(abs(monkey_prob(4, 5, c(0.5, 0.7)) - 1) < 1e-9) && monkey_prob(4, 5, 0.499) < 0.99)
+check("best share is about 1/2 + 1/(4m)", abs(monkey_best(50, 26) - 0.505) < 0.0002)
+check_mean("a single monkey agrees", replicate(1500, monkey_path(2, 3, 0.7)$keys), monkey_mean(2, 3, 0.7))
+
+cat("8.14 Burning bridges\n")
+w <- lapply(1:400, function(i) bridges_walk(1, 1500))
+end <- vapply(w, function(v) if (v$trapped) abs(v$x[v$steps + 1]) + abs(v$y[v$steps + 1]) else NA_real_, 1)
+check("all bridges burn: trapped only at home", sum(!is.na(end)) > 5 && all(end == 0, na.rm = TRUE))
+e <- w[[1]]
+n <- length(e$x)
+check("no bridge is crossed twice", !anyDuplicated(paste(e$x[-1] + e$x[-n], e$y[-1] + e$y[-n])))
+check("no bridge burns: every step is one long", all(abs(diff(bridges_walk(0, 500)$x)) + abs(diff(bridges_walk(0, 500)$y)) <= 2) && !bridges_walk(0, 500)$trapped)
+
+cat("8.15 Love chase\n")
+l <- replicate(4000, { l <- love_loops(love_choose(20)); c(l$loops, sum(l$on)) })
+check_mean("number of loops", l[1, ], love_mean_loops(20))
+check_mean("people in loops", l[2, ], love_mean_people(20))
+f <- love_choose(12)
+x <- runif(12)
+y <- runif(12)
+r <- love_run(f, x, y, 400)
+check("everybody ends in the centre of the loop", max(abs(tail(r$x, 1) - love_end(f, x)), abs(tail(r$y, 1) - love_end(f, y))) < 1e-6)
+
+cat("8.16 Spider\n")
+w <- spider_web(600, 4)
+on_web <- function(i) {   # is the end of thread i really on an older thread?
+  j <- seq_len(i - 1)
+  d <- sqrt((w$A[j, 1] - w$A[i, 1])^2 + (w$A[j, 2] - w$A[i, 2])^2) + sqrt((w$B[j, 1] - w$A[i, 1])^2 + (w$B[j, 2] - w$A[i, 2])^2)
+  min(abs(d - w$length[j])) < 1e-9
+}
+check("threads start on older threads", all(vapply(5:604, on_web, TRUE)))
+check("never leaves the frame", all(abs(w$A) + 0 <= 1 + 1e-9, abs(w$B) <= 1 + 1e-9))
+first <- replicate(4000, spider_web(1, 4)$length[5])
+# two places on a square with side sqrt(2): same, next or opposite side
+u <- matrix(runif(2e5), ncol = 2)
+check_mean("length of the first thread", first, sqrt(2) * mean(c(abs(u[, 1] - u[, 2]), sqrt(u[, 1]^2 + u[, 2]^2), sqrt(u[, 1]^2 + u[, 2]^2), sqrt(1 + (u[, 1] - u[, 2])^2))))
+
+cat("8.17 Drunk sailors\n")
+check("top-heavy 1: mean time is n / stagger^2", abs(sailors_mean_time(7, 1, 1.5) / (7 / 2.25) - 1) < 1e-3)
+for (h in c(0.8, 1, 2)) check_mean(paste("mean time until it capsizes, top-heavy", h), sailors_capsize(800, 4, h, 1, 300, 0.002), sailors_mean_time(4, h))
+end <- replicate(400, { s <- sailors_ship(9, 0.5, 1, 1.5); tail(s$tilt, 1) })
+check_mean("variance of the tilt of a whole ship", end^2, (1 - exp(-1.5)) / 9)
+
 cat("9.1 Procrastinator\n")
 for (e in c(0.7, 2)) {
   p <- paths_of(function() procr_path(e, 1.5, 60))

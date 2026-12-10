@@ -375,6 +375,37 @@ chapter("8 New processes", "8.11 Sunflower",
        angle = num("Angle", 90, 180, 137.5, 0.1)),
   function(v) sunflower_draw(v$n, v$founders, v$parents, v$mutation, v$angle, n_sim = 2))
 
+chapter("8 New processes", "8.12 Drunk planet",
+  list(kick = num("Strength of the kicks", 0.05, 0.3, 0.07, 0.01)),
+  function(v) planet_draw(v$kick, n_sim = 1000))
+
+chapter("8 New processes", "8.13 Monkey with a backspace key",
+  list(m = num("Letters in the word", 1, 4, 3, 1),
+       k = num("Letters on the keyboard", 2, 6, 4, 1),
+       b = num("Share of backspaces", 0.05, 0.95, 0.6, 0.05)),
+  function(v) monkey_draw(v$m, v$k, v$b, n_sim = 500))
+
+chapter("8 New processes", "8.14 Burning bridges",
+  list(p = num("Chance that a bridge burns", 0.1, 1, 1, 0.05),
+       n_max = num("Longest walk", 200, 2000, 1000, 100)),
+  function(v) bridges_draw(v$p, v$n_max, n_sim = 60))
+
+chapter("8 New processes", "8.15 Love chase",
+  list(n = num("People", 2, 300, 60, 1),
+       t_max = num("Duration", 1, 30, 15, 1)),
+  function(v) love_draw(v$n, v$t_max, n_sim = 500))
+
+chapter("8 New processes", "8.16 Spider",
+  list(n = num("Threads", 0, 2000, 400, 50),
+       corners = num("Corners", 3, 30, 5, 1)),
+  function(v) spider_draw(v$n, v$corners, n_sim = 5))
+
+chapter("8 New processes", "8.17 Drunk sailors",
+  list(n = num("Sailors", 2, 100, 30, 1),
+       heavy = num("How top-heavy", 0, 3, 1.2, 0.1),
+       stagger = num("Staggering", 0.5, 2, 1, 0.1)),
+  function(v) sailors_draw(v$n, v$heavy, v$stagger, n_sim = 100))
+
 chapter("9 Bizarre processes", "9.1 Procrastinator",
   list(eagerness = num("Eagerness", 0.2, 5, 1, 0.2),
        delay = num("Mean postponement", 0.5, 3, 1, 0.5),
