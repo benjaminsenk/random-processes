@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Atlas of strange randomness</title>
+<meta name="claude:search" content="An interactive atlas of twelve invented random processes that run live in the browser. Move sliders to change the rules, replay, pause, or draw a new realisation. Each process is a coloured plate with its definition: spiral galaxies, growing corals, a drunk ant, a snake, echoes in time and more. A playground for probability simulations.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Twelve invented random processes, running live in your browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE everyday, playful and exact
+   IDEA a printed atlas: one colour plate for each process
+   PICTURE the running simulation, filling a full-bleed plate
+   COLOUR every plate has its own flat ink and ground; the page around it is plain
+   TYPE Familjen Grotesk
+   LAYOUT plate left, caption with sliders right; on a phone title, plate, sliders */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131313);--ink:light-dark(#161616,#f2f2f0);--soft:light-dark(#5a5a5a,#b0b0ad);--line:light-dark(#d9d9d6,#3a3a38);--g:#0b1730;--k:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance;font-weight:700}
+p{margin:0}a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.wrap{padding-inline:max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.stage{background:var(--g);color:var(--k);transition:background .35s}
+.top{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;padding-block:10px}
+.top b{font-size:18px}
+.top nav{display:flex;flex-wrap:wrap;gap:0 20px}
+.top nav a,.top>a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.top nav a:hover{text-decoration:underline}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 372px;grid-template-rows:auto minmax(0,1fr);height:max(600px,min(calc(100svh - 64px),860px))}
+.head{grid-column:1;padding:6px 24px 14px max(4vw,16px);display:flex;gap:18px;align-items:end;justify-content:space-between}
+.head h1{font-size:clamp(34px,4.6vw,52px)}
+.head p{margin-top:6px;max-width:56ch}
+.arrows{display:flex;gap:8px;flex:none}
+.arrows button{width:48px;height:48px;border:2px solid currentColor;border-radius:50%;background:none;font-size:21px;line-height:1}
+.arrows button:hover{background:var(--k);color:var(--g)}
+.plate{grid-column:1;position:relative;min-height:300px}
+.plate canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+.panel{grid-column:2;grid-row:1/3;background:var(--bg);color:var(--ink);padding:22px 26px 24px;overflow-y:auto;display:flex;flex-direction:column;gap:18px}
+.sl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.sl label{font-weight:600}
+.sl output{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl input{grid-column:1/3;width:100%;height:32px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+.sl input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+.sl input::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+.sl input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:var(--g);border:3px solid var(--ink)}
+.sl input::-moz-range-thumb{width:19px;height:19px;border-radius:50%;background:var(--g);border:3px solid var(--ink)}
+#sliders{display:grid;gap:10px}
+.panel>*{flex:none}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btns button{min-height:44px;font-size:16px;padding:0 11px;border-radius:22px;border:2px solid var(--ink);background:none;font-weight:600}
+.btns button:hover{background:var(--ink);color:var(--bg)}
+.btns .main{background:var(--ink);color:var(--bg)}
+.btns .main:hover{background:none;color:var(--ink)}
+.panel h2{font-size:17px;margin-bottom:6px;letter-spacing:0}
+.tries{display:grid;gap:2px}
+.tries button{border:0;background:none;padding:9px 0;min-height:44px;text-align:left;line-height:1.35;border-top:1px solid var(--line)}
+.tries button b{text-decoration:underline;text-underline-offset:3px}
+.tries button:hover b{text-decoration-thickness:3px}
+#stat{font-weight:600;line-height:1.4;min-height:2.8em}
+@media(max-width:980px){.play{grid-template-columns:minmax(0,1fr);grid-template-rows:none;height:auto}.head,.plate,.panel{grid-column:1;grid-row:auto}.head{padding-right:max(4vw,16px)}.plate{height:min(56vw,460px);min-height:330px}.panel{overflow:visible;padding-inline:max(4vw,16px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px}.panel .c2{grid-column:2;grid-row:1/4}}
+@media(max-width:600px){.panel{display:flex}.top nav{gap:0 16px}.head{align-items:start}.arrows button{width:44px;height:44px}}
+</style>
+<section class="stage" id="play">
+  <header class="top wrap">
+    <b>Atlas of strange randomness</b>
+    <nav aria-label="Sections"><a href="#all">All twelve</a><a href="#about">About</a><a href="https://github.com/benjaminsenk/random-processes">GitHub</a></nav>
+  </header>
+  <div class="play">
+    <div class="head">
+      <div><h1 id="name">Galaxy</h1><p id="hook">Stars that echo, and turn a little each time.</p></div>
+      <div class="arrows"><button id="prev" aria-label="Previous process">←</button><button id="next" aria-label="Next process">→</button></div>
+    </div>
+    <div class="plate"><canvas id="cv" role="img" aria-label="Simulation"></canvas></div>
+    <div class="panel">
+      <div id="sliders"></div>
+      <div>
+        <div class="btns"><button class="main" id="again">New run</button><button id="pause">Pause</button><button id="replay">Replay</button><button id="reset">Reset</button></div>
+      </div>
+      <p id="stat"></p>
+      <div class="c2">
+        <h2>The rule</h2><div id="rule"></div>
+        <h2 style="margin-top:18px">Try this</h2><div class="tries" id="tries"></div>
+      </div>
+      <p id="fresh" style="color:var(--soft)"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.wall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.wall a{display:flex;flex-direction:column;text-decoration:none;padding:16px 18px 18px;gap:10px}
+.wall canvas{width:100%;aspect-ratio:3/2;display:block}
+.wall h3{font-size:21px}
+.wall p{font-size:15px;line-height:1.35}
+.wall a:hover h3{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.wall a:focus-visible{outline-offset:-5px}
+.secthead{padding-block:clamp(36px,5vw,64px) 24px}
+.secthead h2{font-size:clamp(30px,3.6vw,42px)}
+@media(max-width:980px){.wall{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.wall{grid-template-columns:repeat(2,minmax(0,1fr))}.wall a{padding:12px 12px 14px}.wall h3{font-size:18px}.wall p{display:none}}
+</style>
+<section id="all">
+  <div class="secthead wrap"><h2>All twelve processes</h2></div>
+  <div class="wall" id="wall"></div>
+</section>
+
+<style>
+.about{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 44px;padding-block:clamp(40px,5vw,72px)}
+.about h2{font-size:24px;margin-bottom:12px}
+.about p+p{margin-top:12px}
+.foot{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:4px 28px;padding-block:20px 32px}
+.foot a{min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:820px){.about{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="about wrap" id="about">
+  <div><h2>What is this?</h2><p>A random process is a rule with some luck in it. Change the rule a little, and the process may do something nobody expected. Here are twelve such rules. Nothing is a recording: your browser simulates everything while you watch.</p></div>
+  <div><h2>Are they really new?</h2><p>Some are, perhaps. We searched the literature, but only briefly, and each process says what we found. If you recognise one, please tell us on GitHub.</p></div>
+  <div><h2>How was it made?</h2><p>Together with Claude, an artificial intelligence by Anthropic. It proposed most of the rules, and wrote the programs and the text. The R code behind the atlas, and 42 well-known processes, are on GitHub.</p></div>
+</section>
+<footer class="foot wrap">
+  <a href="https://github.com/benjaminsenk/random-processes">R code for all processes</a>
+  <a href="https://github.com/benjaminsenk/random-processes/blob/main/paper/atlas/atlas.pdf">The atlas as a PDF</a>
+  <a href="https://github.com/benjaminsenk/random-processes/blob/main/paper/echo/echo.pdf">A paper about Echo and Galaxy</a>
+  <a href="#play">Back to the top</a>
+</footer>
+
+<script>
+{
+// ---------- random numbers: a seeded generator, so that a run can be repeated ----------
+const rng=seed=>{let a=seed>>>0;const R=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  R.exp=()=>-Math.log(1-R());
+  R.norm=()=>Math.sqrt(2*R.exp())*Math.cos(6.283185307*R());
+  R.pois=m=>{let n=0;for(let t=R.exp();t<m;t+=R.exp())n++;return n};
+  R.geom=p=>p>=1?Infinity:p<=0?0:Math.floor(Math.log(1-R())/Math.log(p)); // P(>=k)=p^k
+  return R};
+const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),f2=x=>x.toFixed(2);
+const mix=(a,b,t)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),A=h(a),B=h(b);return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join()+')'};
+const vm=xs=>{const m=xs.reduce((a,b)=>a+b,0)/xs.length;return xs.reduce((a,b)=>a+(b-m)**2,0)/(xs.length-1)/m};
+const ticksX=(c,W,H,x,vals,fmt,label)=>{c.font='14px "Familjen Grotesk",sans-serif';c.textBaseline='top';c.textAlign='center';for(const v of vals)c.fillText(fmt?fmt(v):v,clamp(x(v),26,W-26),H-26);if(label&&W>480){c.textAlign='right';c.fillText(label,W-14,H-48)}};
+const S=(k,label,min,max,step,val,fmt)=>({k,label,min,max,step,val,fmt});
+
+// Echo families: for each original, its time and number of points up to T.
+const echoes=(l,p,r,T,R)=>{const out=[];for(let s=R.exp()/l;s<=T;s+=R.exp()/l){const room=Math.floor(Math.log(T/s)/Math.log(r)+1e-12);out.push({s,n:1+Math.min(room,R.geom(p))})}return out};
+
+// ---------- the twelve processes ----------
+// make(values, R, W, H, lite) returns {dur, draw(c,W,H,u)} for a picture that is revealed as u goes 0..1,
+// or {step(seconds), draw(c,W,H)} for one that runs on and on. v is read live, so sliders act at once.
+const P=[
+{id:'galaxy',name:'Galaxy',g:'#0b1730',k:'#ffffff',hook:'Stars that echo, and turn a little each time.',
+ rule:'Original stars appear at random near the centre. Every star may have an <b>echo</b>: a star farther out by a fixed factor, and turned by a fixed angle. The echo may have an echo, and so on.',
+ fresh:'We found no earlier example. It is the Echo process in the plane.',
+ s:[S('n','Original stars',3,60,1,25),S('p','Chance of an echo',.8,1,.001,.997,x=>(x*100).toFixed(1)+'%'),S('r','Each echo is farther by',1.01,1.3,.005,1.02,x=>'×'+x.toFixed(3)),S('th','Turn',-.5,.5,.005,.055,x=>Math.round(x*180/Math.PI*10)/10+'°'),S('core','Size of the centre',.03,1,.01,.2)],
+ tries:[['Fireworks','no turn, so the arms become rays',{n:40,p:1,r:1.06,th:0,core:.12}],['Hidden galaxy','originals everywhere',{n:60,p:.9,r:1.1,th:.2,core:1}],['Two-armed','only a few stars in the centre',{n:6,p:1,r:1.01,th:.03,core:.15}]],
+ make(v,R){const st=[];let G=1;const n=Math.max(1,R.pois(v.n));
+  for(let i=0;i<n;i++){const d=v.core*Math.sqrt(R()),a=R()*TAU,K=Math.min(R.geom(v.p),Math.floor(Math.log(1/d)/Math.log(v.r)));for(let g=0,x=d;g<=K&&st.length<14000;g++,x*=v.r){st.push([x,a+g*v.th,g,.5+1.1*R()*R()]);if(g>G)G=g}}
+  let spin=0;return{dur:5,spin:1,step(dt){spin+=dt*.03},stat:()=>`${n} originals became ${st.length.toLocaleString('en')} stars.`,
+   draw(c,W,H,u){const Q=Math.hypot(W,H)/2,s=Math.sqrt(Q/420);for(const[d,a,g,z]of st){if(g>u*(G+1))continue;const x=W/2+Q*d*Math.cos(a+spin),y=H/2-Q*d*Math.sin(a+spin);c.fillStyle=d<.25?'#fff':d<.6?'#d3e4ff':'#9cc3ff';const q=z*s*1.5;c.beginPath();c.arc(x,y,q*.8,0,TAU);c.fill()}}}}},
+
+{id:'echo',name:'Echo',g:'#1f4fe0',k:'#ffffff',hook:'History repeats itself, but more and more slowly.',
+ rule:'Original points arrive at random. Every point at time <i>t</i> may have an echo at time <i>r</i> × <i>t</i>, which may have an echo too. With <i>r</i> = 2, what happened on day 3 may happen again on day 6, then on day 12.',
+ fresh:'We found no earlier example. In every window (a, ra], such as the bright band, it is exactly a Poisson process, so the echoes cannot be noticed. We can prove that.',
+ s:[S('l','New points per day',.5,4,.1,1.5),S('p','Chance of an echo',0,1,.01,.85,x=>Math.round(x*100)+'%'),S('r','Echo comes at time',1.2,4,.1,2,x=>x.toFixed(1)+' × t')],
+ tries:[['Echo forever','every point has endless echoes',{p:1,r:2}],['Quick echoes','short gaps, and the secret leaks out sooner',{p:.95,r:1.3}],['No echoes','an ordinary Poisson process',{p:0}]],
+ make(v,R,W,H,lite){const T=24,F=echoes(v.l,v.p,v.r,T,R),lo=1;let a=0,b=0;
+  if(!lite){const A=[],B=[];for(let i=0;i<2000;i++){let x=0,y=0;for(const e of echoes(v.l,v.p,v.r,T,R)){y+=e.n;if(e.s*Math.pow(v.r,e.n-1)>T/v.r)x++}A.push(x);B.push(y)}a=vm(A);b=vm(B)}
+  return{dur:6,stat:()=>`Variance ÷ mean of the count, in 2000 runs: ${f2(a)} in the bright band, ${f2(b)} over all 24 days. A Poisson process has 1.`,
+   draw(c,W,H,u){const t=lo*Math.pow(T/lo,u),x=z=>18+(W-36)*Math.log(z/lo)/Math.log(T/lo),n=F.length,top=14,bot=H-86,y=i=>bot-(bot-top)*(i+.5)/Math.max(n,12);
+    c.fillStyle='rgba(255,255,255,.13)';c.fillRect(x(T/v.r),0,x(T)-x(T/v.r),H-32);
+    c.fillStyle=c.strokeStyle='#fff';F.forEach((e,i)=>{const q=[];for(let k=0,z=e.s;k<e.n;k++,z*=v.r)if(z>=lo&&z<=t)q.push([z,k]);if(!q.length)return;
+     c.globalAlpha=.45;c.lineWidth=1.2;c.beginPath();c.moveTo(x(q[0][0]),y(i));c.lineTo(x(q[q.length-1][0]),y(i));c.stroke();c.globalAlpha=1;
+     const s=clamp((bot-top)/Math.max(n,12)*.36,1.8,5);for(const[z,k]of q){c.beginPath();c.arc(x(z),y(i),s,0,TAU);if(k){c.fillStyle='#1f4fe0';c.fill();c.lineWidth=1.5;c.stroke();c.fillStyle='#fff'}else c.fill();c.fillRect(x(z)-.75,H-72,1.5,30)}});
+    ticksX(c,W,H,x,[1,2,5,10,20],t=>'day '+t)}}}},
+
+{id:'coral',name:'Coral',g:'#063a4a',k:'#ffd9cc',hook:'Each point is drawn to its nearest neighbour. We expected round clusters.',
+ rule:'Points land at random, one by one. Each jumps part of the way towards the nearest earlier point, and stays there. Opposite edges are glued together. <b>Click the picture</b> to drop points yourself.',
+ fresh:'We found no earlier example of this rule, but it resembles a path-finding algorithm from robotics, the rapidly-exploring random tree.',
+ s:[S('a','Jump this far towards it',0,.98,.01,.95,x=>Math.round(x*100)+'%'),S('n','Points',500,8000,100,5000)],
+ tries:[['Dust','no jump at all: pure chance',{a:0}],['Clusters','a half-hearted jump',{a:.7}],['Fine lace','a jump that almost arrives',{a:.98,n:8000}]],
+ make(v,R,W,H){const N=Math.round(v.n),al=v.a,X=new Float32Array(N+500),Y=new Float32Array(N+500);let n=0,acc=0;const h=Math.sqrt(W/H),w=h,ih=1/h;
+  const b=document.createElement('canvas'),d=Math.min(devicePixelRatio||1,2);b.width=W*d;b.height=H*d;const o=b.getContext('2d');o.scale(W*d/w,H*d/ih);o.lineCap='round';o.lineWidth=1.7/Math.sqrt(W*H)*Math.sqrt(clamp(W*H/4e5,.5,2));
+  const add=(u,t)=>{if(n>=X.length)return;if(!n){X[0]=u;Y[0]=t;n=1;return}let m=1e9,j=0,ex=0,ey=0;for(let i=0;i<n;i++){let dx=X[i]-u,dy=Y[i]-t;if(dx>w/2)dx-=w;else if(dx<-w/2)dx+=w;if(dy>ih/2)dy-=ih;else if(dy<-ih/2)dy+=ih;const q=dx*dx+dy*dy;if(q<m){m=q;j=i;ex=dx;ey=dy}}
+   let x=u+al*ex,y=t+al*ey;x=(x+w)%w;y=(y+ih)%ih;X[n]=x;Y[n]=y;n++;const f=n/N;o.strokeStyle=o.fillStyle=f<.5?mix('#ffe9df','#ff9478',f*2):mix('#ff9478','#ff3f5f',Math.min(1,f*2-1));
+   if(al<.5){o.beginPath();o.arc(x,y,o.lineWidth*.9,0,TAU);o.fill()}else{o.beginPath();o.moveTo(x,y);o.lineTo(x+(1-al)*ex,y+(1-al)*ey);o.stroke()}};
+  return{step(dt){acc+=dt*420;while(acc>=1){acc--;if(n<N)add(R()*w,R()*ih);else{acc=0;break}}},poke(x,y){for(let i=0;i<6;i++)add((x+(R()-.5)*.03)*w,(y+(R()-.5)*.03)*ih)},count:()=>n,
+   stat:()=>`${n.toLocaleString('en')} points so far.`,draw(c,W,H){c.drawImage(b,0,0,W,H)}}}},
+
+{id:'ant',name:'Drunk ant',g:'#f3c93b',k:'#1b1609',live:1,hook:'The most famous ant in mathematics has had a drink.',
+ rule:'On a blank cell the ant turns right, on a painted cell left. Then it paints or clears the cell, and goes one cell forward. Sometimes it makes a <b>mistake</b> and turns the wrong way.',
+ fresh:'The sober ant is by Christopher Langton (1986). After about 10,000 messy steps it suddenly builds a perfect highway, and nobody has proved why it always does.',
+ s:[S('e','Mistakes per 1000 steps',0,20,.5,1),S('sp','Steps per second',100,6000,100,2500)],
+ tries:[['Sober','wait for the highway, at step 9977',{e:0,sp:6000}],['Tipsy','it finds highways, and loses them',{e:2}],['Very drunk','no highway ever again',{e:20}]],
+ make(v,R){const Z=801,M=new Uint8Array(Z*Z),b=document.createElement('canvas');b.width=b.height=Z;const o=b.getContext('2d');let x=400,y=400,w=0,n=0,acc=0,x0=x-9,x1=x+9,y0=y-9,y1=y+9;o.fillStyle='#1b1609';const D=[[0,-1],[1,0],[0,1],[-1,0]];let cam=null;
+  const go=()=>{const i=y*Z+x;let t=M[i]?3:1;if(R()*1000<v.e)t=4-t;w=(w+t)&3;M[i]^=1;if(M[i])o.fillRect(x,y,1,1);else o.clearRect(x,y,1,1);x=(x+D[w][0]+Z)%Z;y=(y+D[w][1]+Z)%Z;n++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y};
+  return{step(dt){acc+=Math.min(dt*v.sp,60000);while(acc>=1){acc--;go()}},stat:()=>`Step ${n.toLocaleString('en')}. The ant is ${Math.round(Math.hypot(x-400,y-400))} cells from where it started.`,
+   draw(c,W,H){const t=[(x0+x1+1)/2,(y0+y1+1)/2,Math.min(W/(x1-x0+7),H/(y1-y0+7),16)];cam=cam?cam.map((q,i)=>q+(t[i]-q)*.12):t;const s=cam[2];c.save();c.imageSmoothingEnabled=s<1.3;c.translate(W/2,H/2);c.scale(s,s);c.translate(-cam[0],-cam[1]);c.drawImage(b,0,0);c.fillStyle='#e3261f';const q=Math.max(1,9/s);c.beginPath();c.arc(x+.5,y+.5,q*.55,0,TAU);c.fill();c.restore()}}}},
+
+{id:'snake',name:'Snake',g:'#c8d94a',k:'#182008',live:1,hook:'The old game on the phone, played by pure chance.',
+ rule:'In each step the head goes straight on, left or right, at random. The tail stays put, so the snake grows. When it <b>bites itself</b>, it loses everything behind the bite. Only the loop remains.',
+ fresh:'We found no earlier example. Its opposite, which drops the loop and keeps the rest, is the famous loop-erased random walk.',
+ s:[S('p','Chance of going straight',0,.95,.01,.6,x=>Math.round(x*100)+'%'),S('sp','Steps per second',2,120,1,18)],
+ tries:[['Dizzy','always turning',{p:0}],['Fair','all three ways equally likely',{p:.33}],['Determined','long and straight',{p:.9,sp:40}]],
+ make(v,R){let B=[[0,0]],pos=new Map([['0,0',0]]),w=0,acc=0,best=1,gh=[],cam=null,n=0,off=0;const D=[[0,-1],[1,0],[0,1],[-1,0]];
+  const go=()=>{const u=R();w=(w+(u<v.p?0:u<v.p+(1-v.p)/2?1:3))&3;const h=B[B.length-1],q=[h[0]+D[w][0],h[1]+D[w][1]],key=q.join();n++;if(pos.has(key)){const j=pos.get(key)-off;const cut=B.splice(0,j+1);off+=j+1;for(const e of cut)if(pos.get(e.join())<off)pos.delete(e.join());if(cut.length>1)gh.push({b:cut,a:1})}
+   pos.set(key,B.length+off);B.push(q);best=Math.max(best,B.length)};
+  return{len:()=>B.length,step(dt){acc+=dt*v.sp;while(acc>=1){acc--;go()}for(const x of gh)x.a-=dt*.35;gh=gh.filter(x=>x.a>0).slice(-40)},stat:()=>`Length ${B.length}. The record in this run is ${best}.`,
+   draw(c,W,H){const s=clamp(Math.min(W,H)/26,9,24),mx=B.reduce((a,b)=>a+b[0],0)/B.length,my=B.reduce((a,b)=>a+b[1],0)/B.length,h=B[B.length-1],tx=(mx+h[0]*2)/3,ty=(my+h[1]*2)/3;cam=cam||[tx,ty];cam=[cam[0]+(tx-cam[0])*.06,cam[1]+(ty-cam[1])*.06];c.save();c.translate(W/2-cam[0]*s,H/2-cam[1]*s);
+    c.fillStyle='rgba(24,32,8,.13)';const x0=Math.floor(cam[0]-W/2/s),x1=Math.ceil(cam[0]+W/2/s),y0=Math.floor(cam[1]-H/2/s),y1=Math.ceil(cam[1]+H/2/s);for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)c.fillRect(x*s-1,y*s-1,2,2);
+    c.lineCap=c.lineJoin='round';const line=(b)=>{c.beginPath();b.forEach((q,i)=>i?c.lineTo(q[0]*s,q[1]*s):c.moveTo(q[0]*s,q[1]*s));c.stroke()};
+    for(const x of gh){c.strokeStyle=`rgba(24,32,8,${x.a*.28})`;c.lineWidth=s*.5;line(x.b)}
+    c.strokeStyle='#182008';c.lineWidth=s*.66;line(B);c.fillStyle='#e3261f';c.beginPath();c.arc(h[0]*s,h[1]*s,s*.52,0,TAU);c.fill();c.restore()}}}},
+
+{id:'time-traveller',name:'Time traveller',g:'#2b1464',k:'#ffffff',hook:'A walker with a time machine goes back and changes its own past.',
+ rule:'Each day the walker goes one step up or down. But sometimes it takes its time machine to a random earlier day, and lives on from there. Everything after that day <b>never happened</b>.',
+ fresh:'We found walks that jump back to their past, but none that erase it.',
+ s:[S('u','Chance of a trip',.01,.3,.005,.04,x=>(x*100).toFixed(1)+'%'),S('n','Steps in its life',100,1000,50,500)],
+ tries:[['Nostalgic','always going back: time hardly passes',{u:.2}],['Content','hardly ever travels',{u:.01}]],
+ make(v,R){const n=Math.round(v.n),ops=[];let past=[0],mx=1,lo=0,hi=1;for(let i=0;i<n;i++){if(R()<v.u){const d=Math.floor(R()*past.length);past.length=d+1;ops.push(-d-1)}else{const d=past.length-1,y=past[d]+(R()<.5?1:-1);ops.push(1);ops[i]={d,a:past[d],y};past.push(y);mx=Math.max(mx,d+1);lo=Math.min(lo,y);hi=Math.max(hi,y)}}
+  let day=0,at=0;return{dur:12,stat:()=>`After ${at} steps, it is day ${day}.`,
+   draw(c,W,H,u){const s=at=Math.floor(u*n),x=d=>18+(W-36)*d/mx,y=q=>H-40-(H-64)*(q-lo)/(hi-lo),real=[];let D=0;c.lineCap='round';c.strokeStyle='rgba(190,170,255,.42)';c.lineWidth=1.4;c.beginPath();
+    for(let i=0;i<s;i++){const o=ops[i];if(o.y===undefined){D=-o-1;real.length=D}else{c.moveTo(x(o.d),y(o.a));c.lineTo(x(o.d+1),y(o.y));real[o.d]=o;real.length=o.d+1;D=o.d+1}}c.stroke();day=D;
+    c.strokeStyle='#fff';c.lineWidth=3.5;c.lineJoin='round';c.beginPath();c.moveTo(x(0),y(0));for(const o of real)c.lineTo(x(o.d+1),y(o.y));c.stroke();c.fillStyle='#ff5fa8';c.beginPath();c.arc(x(D),y(D?real[D-1].y:0),6.5,0,TAU);c.fill();
+    c.fillStyle='#fff';const st=mx>200?100:mx>80?40:mx>30?20:5,t=[];for(let k=0;k<=mx;k+=st)t.push(k);ticksX(c,W,H,x,t,k=>'day '+k)}}}},
+
+{id:'adrenaline',name:'Adrenaline walk',g:'#e51f62',k:'#ffffff',hook:'Going on in the same direction is exciting. Turning around is scary.',
+ rule:'A fair coin decides the direction of each step. A step in the <b>same</b> direction as the last one is longer by a fixed factor, and a step in the <b>other</b> direction is shorter by that factor.',
+ fresh:'The closest relative we found is its opposite, a walk that slows down when it goes on.',
+ s:[S('g','Factor',1,2,.01,1.2,x=>'×'+x.toFixed(2)),S('n','Steps',100,1500,50,600)],
+ tries:[['Calm','factor 1: an ordinary random walk',{g:1}],['Panic','long nothing, then one huge leap',{g:1.6}]],
+ make(v,R,W,H){const n=Math.round(v.n),k=W<420?4:6,w=[];let mn=0,mxp=0;for(let j=0;j<k;j++){let x=0,e=0,d=0;const X=[0];let lo=0,hi=0;for(let i=0;i<n;i++){const b=R()<.5?1:-1;if(i)e+=b===d?1:-1;d=b;x+=b*Math.pow(v.g,e);X.push(x);lo=Math.min(lo,x);hi=Math.max(hi,x);mn=Math.min(mn,e);mxp=Math.max(mxp,e)}w.push({X,lo,hi})}
+  const P10=e=>{const z=Math.pow(v.g,e);return z>=1e9?'over a billion':z>=10?Math.round(z).toLocaleString('en'):z<1e-6?'less than a millionth':z.toLocaleString('en',{maximumSignificantDigits:2})};
+  return{dur:7,stat:()=>`The first step has length 1. The longest one was ${P10(mxp)}, the shortest ${P10(mn)}. Each walk has its own scale.`,
+   draw(c,W,H,u){const C=k===4?2:W/H>1.1?3:2,Rr=k/C,cw=W/C,ch=H/Rr;w.forEach((q,j)=>{const ox=(j%C)*cw+18,oy=Math.floor(j/C)*ch+16,ww=cw-36,hh=ch-32,y=z=>oy+hh-hh*(z-q.lo)/(q.hi-q.lo||1);c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=1;c.beginPath();c.moveTo(ox,y(0));c.lineTo(ox+ww,y(0));c.stroke();
+     c.strokeStyle='#fff';c.lineWidth=1.8;c.lineJoin='round';c.beginPath();const m=Math.floor(u*n);for(let i=0;i<=m;i++){const X=ox+ww*i/n,Y=y(q.X[i]);i?c.lineTo(X,Y):c.moveTo(X,Y)}c.stroke()})}}}},
+
+{id:'procrastinator',name:'Procrastinator',g:'#ff8a1f',k:'#241200',hook:'You work only under pressure. And each time you do, you ask for more time, and get it.',
+ rule:'The line shows the time left until the deadline. The less time is left, the more likely it is that some work gets done (a dot). And whenever work is done, the deadline is <b>moved</b> by a random amount.',
+ fresh:'Our rule, but a member of a well-studied class, the piecewise deterministic Markov processes. The deadline is never missed: we can prove it.',
+ s:[S('c','Eagerness',.2,5,.1,1),S('m','Days added each time',.5,4,.1,1,x=>x.toFixed(1)+' on average')],
+ tries:[['Last minute','no eagerness at all',{c:.2,m:1.5}],['Model student','works long before the deadline',{c:5}]],
+ make(v,R){const T=40,e=[];let t=0,x=v.m,mx=x,cl=1e9;while(t<T){const b=x*Math.pow(1-R(),1/v.c),s=x-b;e.push([t,x,s]);t+=s;if(t<T)cl=Math.min(cl,b);x=b+v.m*R.exp();mx=Math.max(mx,x)}
+  return{dur:8,stat:()=>`Worked ${e.length-1} times in 40 days. The closest call: ${cl*24<1?Math.max(1,Math.round(cl*1440))+' min':(cl*24).toFixed(1)+' hours'} before the deadline.`,
+   draw(c,W,H,u){const x=z=>18+(W-36)*z/T,y=z=>H-40-(H-64)*z/mx,now=u*T;c.strokeStyle='rgba(36,18,0,.45)';c.lineWidth=1.5;c.beginPath();c.moveTo(18,y(0));c.lineTo(W-18,y(0));c.stroke();c.lineCap='round';
+    for(let i=0;i<e.length;i++){const[t0,h,s]=e[i];if(t0>now)break;const z=Math.min(s,now-t0);c.strokeStyle='#241200';c.lineWidth=2.4;c.beginPath();c.moveTo(x(t0),y(h));c.lineTo(x(t0+z),y(h-z));c.stroke();if(t0+s<=now&&i<e.length-1){c.setLineDash([2,4]);c.lineWidth=1.2;c.beginPath();c.moveTo(x(t0+s),y(h-s));c.lineTo(x(t0+s),y(e[i+1][1]));c.stroke();c.setLineDash([]);c.fillStyle='#fff';c.beginPath();c.arc(x(t0+s),y(h-s),4.5,0,TAU);c.fill();c.lineWidth=2;c.stroke()}}
+    c.fillStyle='#241200';ticksX(c,W,H,x,[5,15,25,35],k=>'day '+k)}}}},
+
+{id:'habit',name:'Habit',g:'#d9311f',k:'#fff3e2',hook:'You visit a friend after some days. Out of habit, you come back after the same number of days.',
+ rule:'Each row is one person, each bar a visit. The waiting time until the next visit is either <b>the same</b> as the last one, or a new random number. The shade changes whenever a habit is broken.',
+ fresh:'Hardly new: such sequences were studied in the 1970s. The trap: each waiting time, on its own, looks exactly like one of a Poisson process.',
+ s:[S('h','Strength of the habit',0,.97,.01,.8,x=>Math.round(x*100)+'%'),S('l','Visits per day, about',.3,3,.1,1)],
+ tries:[['No habits','an ordinary Poisson process',{h:0}],['Set in their ways','hardly ever change',{h:.95}]],
+ make(v,R,W,H,lite){const T=60,K=W<420?4:7,gen=()=>{const o=[];let t=0,w=R.exp()/v.l,c=0;while((t+=w)<T){o.push([t,c]);if(R()>=v.h){w=R.exp()/v.l;c^=1}}return o},rows=Array.from({length:K},gen);let q=0;if(!lite){const n=[];for(let i=0;i<1500;i++)n.push(gen().length);q=vm(n)}
+  return{dur:6,stat:()=>`Variance ÷ mean of the number of visits, in 1500 runs: ${f2(q)}. A Poisson process has 1.`,
+   draw(c,W,H,u){const h=(H-44)/K;rows.forEach((r,j)=>{for(const[t,k]of r){if(t>u*T)break;c.fillStyle=k?'#ffb59c':'#fff3e2';c.fillRect(18+(W-36)*t/T-1.2,j*h+12,2.4,h-18)}});c.fillStyle='#fff3e2';ticksX(c,W,H,z=>18+(W-36)*z/T,[10,20,30,40,50],k=>'day '+k)}}}},
+
+{id:'yule',name:'Yule with a random rate',g:'#00735c',k:'#ffffff',hook:'Bacteria of an unknown species. Some grow fast, others slowly. Which one is it?',
+ rule:'Each line is one world. It draws a <b>growth rate</b> at random, once (exponential, with mean 1/b). Then, starting from a single individual, everybody gives birth at that rate, and nobody dies. Bright lines are the fast species.',
+ fresh:'A new mix of known ideas. From time b on, the average over all worlds is infinite, although every single world is finite.',
+ s:[S('b','Slowness b',.4,3,.1,1),S('n','Worlds',10,120,5,60)],
+ tries:[['Explosive','fast species everywhere',{b:.4}],['Slow','mostly quiet, with one surprise',{b:2.5,n:120}]],
+ make(v,R){const T=2,w=[];for(let i=0;i<v.n;i++){const r=R.exp()/v.b,p=[[0,1]];let t=0,k=1;while(k<10000){t+=R.exp()/(r*k);if(t>T)break;k++;if(k<60||k%Math.floor(k/30)===0)p.push([t,k])}w.push({r,p,k})}w.sort((a,b)=>a.r-b.r);const ks=w.map(a=>a.k).sort((a,b)=>a-b);
+  return{dur:6,stat:()=>{const m=ks[ks.length>>1],z=ks[ks.length-1];return`At the end, the middle world has ${m} individual${m>1?'s':''}, the largest ${z>=10000?'over 10,000':z.toLocaleString('en')}.`},
+   draw(c,W,H,u){const x=z=>52+(W-70)*z/T,y=k=>H-40-(H-60)*Math.log10(k)/4,now=u*T;c.lineWidth=1.8;c.lineJoin='round';w.forEach((q,i)=>{const f=i/(w.length-1||1);c.strokeStyle=f>.9?'#ffe14d':`rgba(255,255,255,${.22+.6*f})`;c.beginPath();c.moveTo(x(0),y(1));let l=1;for(const[t,k]of q.p){if(t>now)break;c.lineTo(x(t),y(l));c.lineTo(x(t),y(k));l=k}if(!(q.k>=10000&&l>=9000))c.lineTo(x(now),y(l));c.stroke()});
+    c.fillStyle='#fff';c.font='14px "Familjen Grotesk",sans-serif';c.textAlign='right';c.textBaseline='middle';['1','10','100','1000','10,000'].forEach((s,i)=>c.fillText(s,46,Math.max(10,y(10**i))));ticksX(c,W,H,x,[.5,1,1.5],k=>'time '+k)}}}},
+
+{id:'evolving',name:'Evolving Galton–Watson',g:'#cdb9f5',k:'#1d0f3d',hook:'A family is dying out, because its members have too few children. Can evolution save it?',
+ rule:'Everybody has a <b>fitness</b>: their average number of children. Children inherit it, with a small random change. Orange members have a fitness below 1, blue ones above 1.',
+ fresh:'A variant of known models. With any mutation, however small, there is a chance of surviving forever. Without it there is none, if the start is 1 or less.',
+ s:[S('m','Fitness of the first one',.5,1.3,.01,.9),S('s','Size of mutations',0,.4,.01,.12)],
+ tries:[['No evolution','the family always dies out',{m:.9,s:0}],['Wild mutations','quick rescue or quick death',{m:.8,s:.3}]],
+ make(v,R,W,H,lite){const LIM=110,one=()=>{let m=[v.m];const G=[];for(let g=0;g<40;g++){const ks=m.map(q=>R.pois(Math.min(q,60)));G.push({m,ks});const nx=[];m.forEach((q,i)=>{for(let k=0;k<ks[i];k++)nx.push(q*Math.exp(v.s*R.norm()))});m=nx;if(!m.length||m.length>LIM){break}}if(m.length)G.push({m,ks:null});return{G,ok:m.length>0}};
+  let best=null,ok=0;const n=lite?60:500;for(let i=0;i<n;i++){const f=one();ok+=f.ok;if(i<60&&(!best||f.G.length>best.G.length||(f.ok&&!best.ok&&f.G.length>14)))best=f}
+  const col=m=>{const t=clamp(Math.log(m)/Math.log(1.5),-1,1);return t<0?mix('#8f82ad','#d63d00',-t):mix('#8f82ad','#0a3fd1',t)};
+  return{dur:5,stat:()=>`${(ok/n*100).toFixed(ok/n<.02?1:0)}% of ${n} families were rescued (over ${LIM} members, or alive after 40 generations). Shown: the longest-lived of 60.`,
+   draw(c,W,H,u){const G=best.G,d=G.length,y=g=>18+(H-36)*g/Math.max(d-1,1),pl=(n,i)=>W/2+(i-(n-1)/2)*Math.min(34,(W-36)/Math.max(n,1)),to=u*(d-1)+.001;c.strokeStyle='rgba(29,15,61,.38)';c.lineWidth=1.2;c.beginPath();for(let g=0;g<d-1&&g+1<=to;g++){let j=0;const a=G[g],b=G[g+1];if(!a.ks)continue;a.ks.forEach((k,i)=>{while(k--){c.moveTo(pl(a.m.length,i),y(g));c.lineTo(pl(b.m.length,j++),y(g+1))}})}c.stroke();
+    const s=clamp((H-36)/d*.2,2,5.5);for(let g=0;g<d&&g<=to;g++)G[g].m.forEach((m,i)=>{c.fillStyle=col(m);c.beginPath();c.arc(pl(G[g].m.length,i),y(g),s,0,TAU);c.fill()})}}}},
+
+{id:'daydream',name:'Daydream',g:'#151515',k:'#ffffff',live:1,hook:'Colours copy each other, and never quite get it right.',
+ rule:'All the time, every cell copies the colour of a random neighbour (or keeps its own), but slightly wrong. <b>Drag over the picture</b> to paint, and watch your colour dissolve.',
+ fresh:'Not really new: a relative of the voter model from the 1970s. Without errors, colours slowly die out until a single one is left.',
+ s:[S('d','Size of the errors',0,.5,.01,.06),S('sp','Sweeps per second',1,60,1,24)],
+ tries:[['Perfect copies','colours can only disappear',{d:0,sp:60}],['Careless','nothing lasts',{d:.4}]],
+ make(v,R,W,H){const z=W<420?3:5,C=Math.max(20,Math.ceil(W/z)),Q=Math.max(14,Math.ceil(H/z)),N=C*Q;let A=new Float32Array(N).map(()=>R()*360),B=new Float32Array(N),acc=0,n=0,paint=0;const b=document.createElement('canvas');b.width=C;b.height=Q;const o=b.getContext('2d'),im=o.createImageData(C,Q),px=new Uint32Array(im.data.buffer),L=new Uint32Array(360);
+  for(let h=0;h<360;h++){const a=h*Math.PI/180,l=.74,ca=.135*Math.cos(a),cb=.135*Math.sin(a),l_=(l+.3963377774*ca+.2158037573*cb)**3,m_=(l-.1055613458*ca-.0638541728*cb)**3,s_=(l-.0894841775*ca-1.291485548*cb)**3,g=x=>Math.round(255*clamp(x<=.0031308?12.92*x:1.055*Math.pow(x,1/2.4)-.055,0,1));L[h]=255<<24|g(-.0041960863*l_-.7034186147*m_+1.707614701*s_)<<16|g(-1.2684380046*l_+2.6097574011*m_-.3413193965*s_)<<8|g(4.0767416621*l_-3.3077115913*m_+.2309699292*s_)}
+  const sweep=()=>{const e=v.d*180/Math.PI;for(let y=0;y<Q;y++)for(let x=0;x<C;x++){const k=R()*5|0;let X=x,Y=y;if(k===1)X=x?x-1:C-1;else if(k===2)X=x<C-1?x+1:0;else if(k===3)Y=y?y-1:Q-1;else if(k===4)Y=y<Q-1?y+1:0;let h=A[Y*C+X];if(e)h+=e*(R()+R()+R()+R()-2)*1.7320508;B[y*C+x]=((h%360)+360)%360}[A,B]=[B,A];n++};
+  for(let i=0;i<50;i++)sweep();
+  return{step(dt){acc+=Math.min(dt*v.sp,90);while(acc>=1){acc--;sweep()}},poke(x,y,first){if(first)paint=R()*360;const cx=x*C|0,cy=y*Q|0,r=Math.max(2,C/34|0);for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r)A[((cy+j+Q)%Q)*C+(cx+i+C)%C]=paint},stat:()=>`${n.toLocaleString('en')} sweeps over ${N.toLocaleString('en')} cells.`,
+   draw(c,W,H){for(let i=0;i<N;i++)px[i]=L[A[i]|0];o.putImageData(im,0,0);c.imageSmoothingEnabled=false;c.drawImage(b,0,0,W,H)}}}}
+];
+
+// ---------- the playground ----------
+const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),stage=$('play'),root=stage.style;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let cur=0,vals={},seed=7,sim=null,u=0,playing=!calm,W=0,H=0,last=0,seen=true,raf=0,statAt=0;
+const fmt=(s,x)=>s.fmt?s.fmt(x):String(Math.round(x*100)/100);
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=Math.max(1,W*d);cv.height=Math.max(1,H*d);c.setTransform(d,0,0,d,0,0)};
+// mode 'start': from the beginning. 'end': show the finished picture. 'keep': as far as before.
+const build=mode=>{if(!W||!H)return;const n=sim&&sim.count?sim.count():0;sim=P[cur].make(vals,rng(seed),W,H);u=sim.dur?(mode==='start'&&!calm?0:1):0;
+  if(!sim.dur){if(sim.count&&mode==='keep'){sim.step((n+.5)/420)}else if(calm)sim.step(8);else if(!sim.count)sim.step(P[cur].id==='ant'?.4:0)}
+  paint();say()};
+const paint=()=>{if(!sim)return;c.save();c.clearRect(0,0,W,H);c.globalAlpha=1;sim.draw(c,W,H,u);c.restore()};
+const say=()=>{$('stat').textContent=sim.stat()};
+const loop=t=>{raf=0;const dt=Math.min(.05,(t-last)/1000||0);last=t;if(playing&&seen&&sim){if(sim.dur&&u<1)u=Math.min(1,u+dt/sim.dur);if(sim.step)sim.step(dt);paint();if(t-statAt>200){statAt=t;say()}}wake()};
+const wake=()=>{if(!raf&&playing&&seen&&!document.hidden)raf=requestAnimationFrame(loop)};
+const setPlay=b=>{playing=b;$('pause').textContent=b?'Pause':'Play';last=performance.now();wake()};
+const sliders=()=>{$('sliders').innerHTML=P[cur].s.map(s=>`<div class="sl"><label for="s-${s.k}">${s.label}</label><output id="o-${s.k}" for="s-${s.k}">${fmt(s,vals[s.k])}</output><input type="range" id="s-${s.k}" data-k="${s.k}" min="${s.min}" max="${s.max}" step="${s.step}" value="${vals[s.k]}"></div>`).join('')};
+const show=(i,first)=>{cur=(i+P.length)%P.length;const p=P[cur];vals={};p.s.forEach(s=>vals[s.k]=s.val);root.setProperty('--g',p.g);root.setProperty('--k',p.k);$('name').textContent=p.name;$('hook').textContent=p.hook;$('rule').innerHTML='<p>'+p.rule+'</p>';$('fresh').textContent='How new? '+p.fresh;
+  $('tries').innerHTML=p.tries.map((t,j)=>`<button data-j="${j}"><b>${t[0]}</b>: ${t[1]}</button>`).join('');cv.setAttribute('aria-label','Simulation: '+p.name+'. '+p.hook);cv.style.cursor=/Click|Drag/.test(p.rule)?'crosshair':'';cv.style.touchAction=p.id==='daydream'?'none':'pan-y';
+  sliders();sim=null;size();build('start');setPlay(!calm);if(!first)try{history.replaceState(null,'','#'+p.id)}catch(e){}};
+let wait=0;
+$('sliders').addEventListener('input',e=>{const k=e.target.dataset.k;vals[k]=+e.target.value;$('o-'+k).textContent=fmt(P[cur].s.find(s=>s.k===k),vals[k]);if(P[cur].live)return;if(!wait)wait=requestAnimationFrame(()=>{wait=0;build('keep')})});
+$('tries').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=P[cur];p.s.forEach(s=>vals[s.k]=s.val);Object.assign(vals,p.tries[+b.dataset.j][2]);sliders();build('start');setPlay(!calm);if(innerWidth<981)cv.scrollIntoView({block:'center'})});
+$('again').onclick=()=>{seed=Math.random()*1e9|0;build('start');setPlay(!calm)};
+$('replay').onclick=()=>{build('start');setPlay(true)};
+$('pause').onclick=()=>setPlay(!playing);
+$('reset').onclick=()=>{P[cur].s.forEach(s=>vals[s.k]=s.val);sliders();build('start');setPlay(!calm)};
+$('prev').onclick=()=>show(cur-1);$('next').onclick=()=>show(cur+1);
+addEventListener('keydown',e=>{if(e.target.matches('input,button,a')||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+let drag=false;const poke=(e,first)=>{if(!sim||!sim.poke)return;const r=cv.getBoundingClientRect();sim.poke((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,first);paint()};
+cv.addEventListener('pointerdown',e=>{drag=true;poke(e,true)});cv.addEventListener('pointermove',e=>{if(drag)poke(e,false)});addEventListener('pointerup',()=>drag=false);addEventListener('pointercancel',()=>drag=false);
+const eye=new IntersectionObserver(a=>{seen=a[a.length-1].isIntersecting;last=performance.now();wake()});eye.observe(cv);
+document.addEventListener('visibilitychange',()=>{last=performance.now();wake()});
+let rt=0;const ro=new ResizeObserver(()=>{if(cv.clientWidth===W&&cv.clientHeight===H)return;clearTimeout(rt);rt=setTimeout(()=>{size();if(P[cur].id==='ant'||P[cur].id==='snake'||!sim||P[cur].id==='galaxy')sim?paint():build('start');else build('keep')},80)});ro.observe(cv);
+
+// ---------- the wall of plates ----------
+$('wall').innerHTML=P.map(p=>`<a href="#${p.id}" data-id="${p.id}" style="background:${p.g};color:${p.k}"><canvas></canvas><div><h3>${p.name}</h3><p>${p.hook}</p></div></a>`).join('');
+const thumbs=[...document.querySelectorAll('#wall canvas')];
+const thumb=i=>{const p=P[i],k=thumbs[i],w=360,h=240,x=k.getContext('2d');k.width=w*2;k.height=h*2;x.scale(2,2);const v={};p.s.forEach(s=>v[s.k]=s.val);if(p.id==='coral')v.n=2200;const m=p.make(v,rng(p.id==='evolving'?5:p.id==='snake'?12:7),w,h,true);if(m.len){for(let z=0;z<4000&&m.len()<44;z++)m.step(.06)}else if(!m.dur)m.step({coral:6,ant:5.2,daydream:3}[p.id]||5);m.draw(x,w,h,1)};
+let ti=0;const nextThumb=()=>{if(ti<P.length){thumb(ti++);setTimeout(nextThumb,20)}};
+const byId=id=>P.findIndex(p=>p.id===id);
+$('wall').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();show(byId(a.dataset.id));stage.scrollIntoView()});
+addEventListener('hashchange',()=>{const i=byId(location.hash.slice(1));if(i>=0&&i!==cur){show(i,true);stage.scrollIntoView()}});
+const start=Math.max(0,byId(location.hash.slice(1)));
+show(start,true);
+(document.fonts&&document.fonts.ready||Promise.resolve()).then(()=>setTimeout(nextThumb,150));
+}
+</script>
+</body>
+</html>

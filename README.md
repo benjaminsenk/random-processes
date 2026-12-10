@@ -126,6 +126,10 @@ flowchart LR
   W -->|time machine| TT
 ```
 
+## The website
+
+[`docs/index.html`](docs/index.html) is an interactive version of the atlas: twelve invented processes with sliders, running in the browser. Download it and open it, no installation needed.
+
 ## The atlas
 
 Our twelve invented processes (chapters 8 and 9) as a small picture book, one page each: [**An Atlas of Invented Random Processes** (PDF)](paper/atlas/atlas.pdf). It is written in LaTeX, in [`paper/atlas`](paper/atlas).
