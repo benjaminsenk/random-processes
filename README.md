@@ -130,6 +130,10 @@ flowchart LR
 
 Our twelve invented processes (chapters 8 and 9) as a small picture book, one page each: [**An Atlas of Invented Random Processes** (PDF)](paper/atlas/atlas.pdf). It is written in LaTeX, in [`paper/atlas`](paper/atlas).
 
+## The paper
+
+[**Echoes of a Poisson process** (PDF)](paper/echo/echo.pdf) proves what we know about the [echo process](8-new-processes/8.3-echo) and the [galaxy](9-bizarre-processes/9.5-galaxy). The LaTeX source is in [`paper/echo`](paper/echo).
+
 ## How to run
 
 You need [R](https://cran.r-project.org). The chapters use no extra packages.

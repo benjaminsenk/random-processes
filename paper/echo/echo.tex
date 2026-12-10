@@ -1,0 +1,441 @@
+% Echoes of a Poisson process.
+% Build, from this folder:  latexmk -pdf echo.tex     (figures: figures.R)
+\documentclass[11pt,a4paper]{article}
+
+% ---- Authors: change this line -------------------------------------------------
+\newcommand{\paperauthors}{The \emph{random-processes} project}
+% --------------------------------------------------------------------------------
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathpazo}
+\usepackage[a4paper,left=27mm,right=27mm,top=25mm,bottom=25mm]{geometry}
+\usepackage{microtype,graphicx,xcolor,enumitem,booktabs,array,caption}
+\usepackage{tikz}\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks,pdftitle={Echoes of a Poisson process}]{hyperref}
+\urlstyle{same}
+\graphicspath{{figures/}}
+\definecolor{blue}{HTML}{1B5FB0}
+\captionsetup{font=small,labelfont={bf,color=blue},labelsep=period}
+\setlist{nosep,itemsep=2pt,topsep=3pt}
+\linespread{1.04}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\P}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Po}{\mathrm{Poisson}}
+\newcommand{\PA}{\mathrm{PA}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\pos}[1]{(#1)^{+}}
+
+\title{\bfseries Echoes of a Poisson process}
+\author{\paperauthors}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Points arrive at random, as in a Poisson process. Every point that arrives at time $t$ has, with probability $p$, an \emph{echo} at time $rt$; every echo may have an echo, and so on. We prove that an observer who watches this \emph{echo process} during a time window $(a,b]$ sees exactly a Poisson process if $b \le ra$, and never sees one if $b > ra$. For every window we find the exact distribution of the number of points; for windows that start at time $0$ it is the P\'olya--Aeppli distribution. The same idea in the plane, where each echo is also turned by an angle, gives spiral galaxies whose every thin ring is exactly a Poisson process. We introduce all known processes that are needed, and the proofs are elementary.
+\end{abstract}
+
+% ================================================================================
+\section{Introduction}
+
+What happened on day 3 happens again on day 6, then on day 12, on day 24, and so on: history repeats itself, but more and more slowly. Suppose that new things happen at random, and that each repetition takes place only with some probability~$p$. Could somebody who watches for a while find out?
+
+Figure~\ref{fig:families} shows such an \emph{echo process}. It depends on the rate $\lambda > 0$ of original points, the ratio $r > 1$ of the times of a point and its echo, and the probability $p$ of an echo. In the story, $r = 2$. Our main results say the following.
+
+\begin{itemize}
+\item \textbf{Up close, the echoes are invisible} (Theorem~\ref{thm:window}). In a window $(a,b]$ with $b \le ra$, the echo process \emph{is} a Poisson process. Somebody who watches from day 10 to day 20 cannot find out, by any method whatsoever.
+\item \textbf{From afar, they are visible} (Theorems~\ref{thm:window} and~\ref{thm:law}). In every longer window the process is not Poisson. We find the exact distribution of the number of points in any window.
+\item \textbf{Galaxies} (Theorems~\ref{thm:galaxy} and~\ref{thm:radii}). In the plane, echoes that move outwards and turn form spiral arms. Still, inside a thin ring no structure exists at all.
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.98\textwidth]{families}
+\caption{An echo process with $\lambda = 1.5$, $p = 0.85$ and $r = 2$. Each row is one original point with its echoes. Since the time axis is logarithmic, the echoes are equally spaced. An observer sees only the bottom row.}
+\label{fig:families}
+\end{figure}
+
+The reason behind all this is simple. An echo process is made of \emph{families}: an original point and all its echoes. The families are independent of each other. In a short window no family can have more than one point, so there is nothing that could reveal a family. Section~\ref{sec:cluster} turns this into a theorem about general cluster processes (Theorem~\ref{thm:cluster}), from which the rest follows.
+
+\paragraph{What is new?} The ingredients are classical, and Theorem~\ref{thm:cluster} must be known to specialists in some form; we include its short proof. We did not find the echo process, its windows, or the galaxy in the literature, but our search was short. We would be grateful for any hint.
+
+\paragraph{How to read this paper.} Section~\ref{sec:known} introduces the known processes that are connected with ours. Section~\ref{sec:cluster} contains the main idea. Sections~\ref{sec:echo} and~\ref{sec:galaxy} are about the echo process and the galaxy. Section~\ref{sec:end} compares the results with simulations and lists open questions.
+
+% ================================================================================
+\section{The known processes}\label{sec:known}
+
+Figure~\ref{fig:map} shows how the processes in this paper are connected.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,>={Stealth[length=2mm]},
+  box/.style={draw=black!35,rounded corners=2pt,inner sep=4pt,align=center,minimum height=9mm},
+  new/.style={box,draw=blue,very thick},lab/.style={font=\scriptsize,text=black!65,align=center}]
+\node[box] (P) at (0,0) {Poisson process\\[-1pt]\scriptsize (\ref{sec:poisson})};
+\node[box] (C) at (5.6,0) {Poisson cluster process\\[-1pt]\scriptsize (\ref{sec:clusters})};
+\node[box] (CP) at (0,-2.2) {compound Poisson,\\[-1pt] P\'olya--Aeppli {\scriptsize (\ref{sec:compound})}};
+\node[new] (E) at (5.6,-2.2) {\textbf{echo process}\\[-1pt]\scriptsize (Section~\ref{sec:echo})};
+\node[new] (G) at (11,-2.2) {\textbf{galaxy}\\[-1pt]\scriptsize (Section~\ref{sec:galaxy})};
+\node[box] (N) at (11,0) {Neyman--Scott, Hawkes,\\[-1pt] Gauss--Poisson, \dots};
+\draw[->] (P) -- node[lab,above] {points become\\[-1pt] families} (C);
+\draw[->] (P) -- node[lab,right] {give each point\\[-1pt] a size} (CP);
+\draw[->] (C) -- node[lab,right] {family $=$\\[-1pt] $s, rs, r^2s, \dots$} (E);
+\draw[->] (C) -- node[lab,above] {other\\[-1pt] families} (N);
+\draw[->] (E) -- node[lab,above] {to the plane,\\[-1pt] with a twist} (G);
+\draw[->] (E) -- node[lab,above] {count\\[-1pt] points} (CP);
+\end{tikzpicture}
+\caption{The processes in this paper. The two in blue are ours.}
+\label{fig:map}
+\end{figure}
+
+\subsection{The Poisson process}\label{sec:poisson}
+
+A \emph{point process} is a random collection $X$ of points in some space $S$, such as the time axis or the plane. We write $X(B)$ for the number of its points in a set $B \subseteq S$. (All sets and functions in this paper are assumed to be measurable.) The function $\Lambda(B) = \E X(B)$ is called the \emph{intensity measure}.
+
+\begin{definition}
+A point process $X$ is a \emph{Poisson process} with intensity measure $\Lambda$ if
+\begin{enumerate}[label=(\roman*)]
+\item the number $X(B)$ is Poisson distributed with mean $\Lambda(B)$, for each $B$ with $\Lambda(B) < \infty$,
+\item the numbers of points in disjoint sets are independent.
+\end{enumerate}
+On the time axis, it has \emph{rate} $\lambda$ if $\Lambda(B) = \lambda \cdot (\text{length of } B)$. In the plane, it has rate $\lambda$ if $\Lambda(B) = \lambda \cdot (\text{area of } B)$.
+\end{definition}
+
+It is the model of points that know nothing about each other. We need three standard facts; proofs are in the books by Kingman~\cite{kingman} and by Last and Penrose~\cite{last}. Intensity measures are always assumed to be $\sigma$-finite.
+
+\begin{description}[leftmargin=1.2em,style=sameline]
+\item[(F1) Laplace functional.] $X$ is a Poisson process with intensity measure $\Lambda$ if and only if, for every function $f \ge 0$,
+\begin{equation}\label{eq:laplace}
+\E \exp\Bigl(-\sum_{x \in X} f(x)\Bigr) = \exp\Bigl(-\int \bigl(1 - e^{-f(x)}\bigr)\,\Lambda(\mathrm{d}x)\Bigr).
+\end{equation}
+\item[(F2) Mapping.] If every point $x$ of a Poisson process with intensity measure $\Lambda$ is moved to $\varphi(x)$, the result is a Poisson process. Its intensity measure is $B \mapsto \Lambda(\varphi^{-1}B)$, where $\varphi^{-1}B = \{x : \varphi(x) \in B\}$, as long as this is $\sigma$-finite.
+\item[(F3) Marking.] If every point $x$ of a Poisson process is independently given a random mark $Z_x$, whose distribution may depend on $x$, then the pairs $(x, Z_x)$ form a Poisson process. In particular, the numbers of points with marks of different kinds are independent and Poisson distributed.
+\end{description}
+
+\subsection{Compound Poisson distributions}\label{sec:compound}
+
+An insurance company receives a Poisson number of claims, and pays a random amount for each. If the amounts are integers, the total is a \emph{compound Poisson} variable: a sum $\sum_{j \ge 1} j M_j$, where the numbers $M_j$ of claims of size $j$ are independent and Poisson distributed, with means $\nu_j \ge 0$. If $\sum_j \nu_j < \infty$, its generating function is
+\begin{equation}\label{eq:cp}
+\E\, s^{\,\sum_j j M_j} = \exp\Bigl(-\sum_{j \ge 1} \nu_j\,(1 - s^j)\Bigr), \qquad 0 \le s \le 1.
+\end{equation}
+
+\begin{lemma}\label{lem:cp}
+A compound Poisson variable is Poisson distributed if and only if $\nu_j = 0$ for all $j \ge 2$.
+\end{lemma}
+\begin{proof}
+A Poisson variable with mean $m$ has the generating function $\exp(-m(1-s))$. This equals \eqref{eq:cp} for all $s \in [0,1]$ if and only if the power series $\sum_j \nu_j (1 - s^j)$ and $m(1-s)$ agree. Comparing the coefficients of $s^j$ gives $\nu_1 = m$, and $\nu_j = 0$ for $j \ge 2$.
+\end{proof}
+
+\begin{definition}
+Let $m \ge 0$ and $0 \le q < 1$. The \emph{P\'olya--Aeppli} (or geometric Poisson) distribution $\PA(m,q)$ is the distribution of the sum of a $\Po(m)$ number of independent variables $K$ with $\P(K \ge j) = q^{j-1}$ for $j = 1, 2, \dots$
+\end{definition}
+
+It is compound Poisson with $\nu_j + \nu_{j+1} + \dots = m q^{j-1}$. Its mean and variance are
+\begin{equation}\label{eq:pa}
+m\,\E(K) = \frac{m}{1-q} \qquad\text{and}\qquad m\,\E(K^2) = \frac{m(1+q)}{(1-q)^2},
+\end{equation}
+and for $n \ge 1$, the probability of the value $n$ is $\displaystyle e^{-m} \sum_{k=1}^{n} \binom{n-1}{k-1} \frac{\bigl(m(1-q)\bigr)^k}{k!}\, q^{\,n-k}$.
+
+\subsection{Cluster processes}\label{sec:clusters}
+
+Aftershocks follow an earthquake, and plants grow near the plant they come from. To model this, replace each point of a Poisson process by a whole family of points.
+
+\begin{definition}
+Let $\Pi$ be a Poisson process on $S$ with intensity measure $\mu$. Independently for each \emph{original} point $x \in \Pi$, let the \emph{family} $Z_x$ be a random collection of points in $S$, whose distribution may depend on $x$. The collection $X$ of all points of all families is called a \emph{Poisson cluster process}.
+\end{definition}
+
+Its intensity measure is $\Lambda(B) = \int \E Z_x(B)\,\mu(\mathrm{d}x)$, where $Z_x(B)$ is the number of points of $Z_x$ in $B$. Facts (F1) and (F3) imply that
+\begin{equation}\label{eq:cluster}
+\E \exp\Bigl(-\sum_{y \in X} f(y)\Bigr) = \exp\biggl(-\int \E\Bigl[1 - e^{-\sum_{y \in Z_x} f(y)}\Bigr]\mu(\mathrm{d}x)\biggr)
+\end{equation}
+for every function $f \ge 0$. Table~\ref{tab:cluster} lists some famous examples.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}>{\raggedright}p{38mm}>{\raggedright}p{83mm}l@{}}
+\toprule
+Process & The family of an original point at $x$ & \\
+\midrule
+Neyman--Scott~\cite{neyman} & a random number of points, scattered around $x$ & \\
+Bartlett--Lewis~\cite{bartlett,lewis} & $x,\; x + D_1,\; x + D_1 + D_2, \dots$ with random delays $D_i$ & \\
+Hawkes~\cite{hawkes} & a family tree: each point has children after random delays & \\
+Gauss--Poisson~\cite{newman,milne} & one or two points & \\
+\textbf{Echo process} & $x,\; rx,\; r^2x, \dots$ up to a random end & \\
+\bottomrule
+\end{tabular}
+\caption{Poisson cluster processes. The echo process is close to that of Bartlett and Lewis: if we measure time on a logarithmic scale, then its delays are all equal to $\log r$. But on this scale the original points do not arrive at a constant rate.}
+\label{tab:cluster}
+\end{table}
+
+\subsection{When is a process a Poisson process?}\label{sec:renyi}
+
+If the number of points in every set is Poisson distributed, must the process be Poisson? R\'enyi~\cite{renyi} showed that, under mild conditions, it is enough to know this for all finite unions of intervals. But it is \emph{not} enough for intervals alone: Moran~\cite{moran} and Lee~\cite{lee} found other processes for which the number of points in \emph{every interval} is Poisson distributed. Brown and Xia~\cite{brown} give a full account. Our processes are of a different kind. On short intervals they do not just have Poisson \emph{numbers} of points but are truly Poisson processes, while on long ones even the numbers are not Poisson.
+
+% ================================================================================
+\section{The main idea}\label{sec:cluster}
+
+When does somebody who watches only a part $W$ of the space see a Poisson process? For cluster processes there is a complete answer.
+
+\begin{theorem}\label{thm:cluster}
+Let $X$ be a Poisson cluster process and let $W \subseteq S$ be a set with $\Lambda(W) < \infty$. The following are equivalent.
+\begin{enumerate}[label=(\roman*)]
+\item The points of $X$ in $W$ form a Poisson process.
+\item The number $X(W)$ is Poisson distributed.
+\item Almost surely, no family has more than one point in $W$. That is, $\P(Z_x(W) \ge 2) = 0$ for $\mu$-almost every $x$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(iii) $\Rightarrow$ (i). Let $f \ge 0$ be a function that is zero outside $W$. Since each family has at most one point in $W$,
+\[ 1 - e^{-\sum_{y \in Z_x} f(y)} = \sum_{y \in Z_x} \bigl(1 - e^{-f(y)}\bigr) \]
+almost surely: both sides are $0$ if there is no point in $W$, and $1 - e^{-f(y)}$ if $y$ is the only one. Taking expected values and integrating over $x$, formula~\eqref{eq:cluster} becomes
+\[ \E \exp\Bigl(-\sum_{y \in X} f(y)\Bigr) = \exp\Bigl(-\int_W \bigl(1 - e^{-f(y)}\bigr)\,\Lambda(\mathrm{d}y)\Bigr). \]
+By (F1), the points of $X$ in $W$ form a Poisson process.
+
+(i) $\Rightarrow$ (ii) holds by definition.
+
+(ii) $\Rightarrow$ (iii). Let $0 < s \le 1$. Formula~\eqref{eq:cluster} for the function $f$ that is $-\log s$ on $W$ and $0$ elsewhere gives
+\begin{equation}\label{eq:nu}
+\E\, s^{X(W)} = \exp\Bigl(-\sum_{j \ge 1} \nu_j (1 - s^j)\Bigr), \qquad \nu_j = \int \P\bigl(Z_x(W) = j\bigr)\,\mu(\mathrm{d}x).
+\end{equation}
+Here $\sum_j \nu_j \le \sum_j j \nu_j = \Lambda(W) < \infty$. So $X(W)$ is compound Poisson. By Lemma~\ref{lem:cp}, if it is Poisson, then $\nu_j = 0$ for all $j \ge 2$, which is (iii).
+\end{proof}
+
+Compare this with Section~\ref{sec:renyi}: in general one needs many Poisson counts, but for a cluster process the single count $X(W)$ settles the matter. The proof also shows the following, which we shall use to find the distribution of $X(W)$.
+
+\begin{corollary}\label{cor:count}
+In a Poisson cluster process, let $M_j$ be the number of families with exactly $j$ points in $W$, where $\Lambda(W) < \infty$. Then $M_1, M_2, \dots$ are independent and Poisson distributed, and $X(W) = \sum_j j M_j$.
+\end{corollary}
+\begin{proof}
+This is fact (F3), where the mark of an original point $x$ is the family $Z_x$.
+\end{proof}
+
+\subsection*{Echoes in general}
+
+Let $\varphi : S \to S$ be any map, and $0 < p \le 1$. Let every point $x$, whether original or echo, have an echo at $\varphi(x)$ with probability $p$, independently of everything else. So the family of an original point $x$ is
+\[ Z_x = \{x,\ \varphi(x),\ \varphi^2(x),\ \dots,\ \varphi^K(x)\}, \qquad \P(K \ge k) = p^k, \]
+where $\varphi^k$ means applying $\varphi$ a total of $k$ times. The intensity measure of all points together is
+\begin{equation}\label{eq:intensity}
+\Lambda(B) = \sum_{k \ge 0} p^k \mu\bigl(\varphi^{-k} B\bigr),
+\end{equation}
+where $\varphi^{-k}B = \{x : \varphi^k(x) \in B\}$, since an original point $x$ has a $k$-th echo with probability $p^k$. We call a set $W$ \emph{echo-free} if $\Lambda(W \cap \varphi^{-k}W) = 0$ for all $k \ge 1$. In words: the points of $W$ whose later echoes would fall into $W$ again can be neglected.
+
+\begin{theorem}\label{thm:echofree}
+Let $\Lambda(W) < \infty$. The points of the process in $W$ form a Poisson process if and only if $W$ is echo-free.
+\end{theorem}
+\begin{proof}
+We check condition (iii) of Theorem~\ref{thm:cluster}. The family $Z_x$ has two points in $W$ with positive probability if and only if $\varphi^i(x) \in W$ and $\varphi^{i+k}(x) \in W$ for some $i \ge 0$ and $k \ge 1$, that is, if and only if $x \in \varphi^{-i}(W \cap \varphi^{-k}W)$. So condition (iii) says that $\mu(\varphi^{-i}(W \cap \varphi^{-k}W)) = 0$ for all $i \ge 0$ and $k \ge 1$. By \eqref{eq:intensity} and since $p > 0$, this is the same as $\Lambda(W \cap \varphi^{-k}W) = 0$ for all $k \ge 1$.
+\end{proof}
+
+\begin{example}[Echoes with a fixed delay]\label{ex:delay}
+On the whole time axis $S = \R$, let originals arrive at rate $\lambda$, and let $\varphi(t) = t + d$ with $d > 0$ and $p < 1$. Then $\Lambda$ has the constant rate $\lambda(1 + p + p^2 + \dots) = \lambda/(1-p)$. An interval $(a,b]$ is echo-free if and only if $b - a \le d$. So during any time of length $d$ or less, the echoes cannot be noticed. This works for other families too: what matters is only that their members keep a distance from each other.
+\end{example}
+
+% ================================================================================
+\section{The echo process}\label{sec:echo}
+
+\begin{definition}
+Let $\lambda > 0$, $r > 1$ and $0 < p \le 1$. The \emph{echo process} with these parameters has original points that form a Poisson process with rate $\lambda$ on $S = (0,\infty)$, and echoes with the map $\varphi(t) = rt$ and probability $p$. We write
+\[ q = \frac pr < 1 \]
+throughout this section, $X$ for the process, and $N_t = X((0,t])$ for the number of points up to time $t$.
+\end{definition}
+
+\begin{proposition}\label{prop:rate}
+The echo process has the constant rate $\displaystyle \bar\lambda = \frac{\lambda}{1-q}$, that is, $\E X((a,b]) = \bar\lambda\,(b-a)$.
+\end{proposition}
+\begin{proof}
+If $B$ has length $\ell$, then $\varphi^{-k}B = r^{-k}B$ has length $r^{-k}\ell$. By \eqref{eq:intensity}, $\Lambda(B) = \sum_k p^k \lambda r^{-k} \ell = \lambda \ell \sum_k q^k$.
+\end{proof}
+
+Surprisingly, this is finite even for $p = 1$, when every point has infinitely many echoes. They are soon so far away that they do not crowd any place.
+
+\begin{theorem}[Up close and from afar]\label{thm:window}
+Let $0 \le a < b$. The points of the echo process in the window $(a,b]$ form a Poisson process if and only if
+\[ b \le ra . \]
+In this case its rate is $\bar\lambda$. If $b > ra$, not even their number is Poisson distributed.
+\end{theorem}
+\begin{proof}
+Let $W = (a,b]$. Then $W \cap \varphi^{-k}W = (a, b] \cap (a r^{-k}, b r^{-k}] = (a, b r^{-k}]$, which is empty if $b r^{-k} \le a$. If $b \le ra$, this is the case for all $k \ge 1$, so $W$ is echo-free. If $b > ra$, then for $k = 1$ it has length $b/r - a > 0$, so $W$ is not echo-free. The claims now follow from Theorem~\ref{thm:echofree}, Theorem~\ref{thm:cluster} and Proposition~\ref{prop:rate}.
+\end{proof}
+
+\begin{corollary}[The observer is helpless]
+No statistical test based on the points in a window $(a,b]$ with $b \le ra$ can distinguish the echo process from a Poisson process with rate $\bar\lambda$. Neither can it find out anything about $\lambda$, $p$ and $r$, except for the value of $\bar\lambda = \lambda/(1 - p/r)$.
+\end{corollary}
+\begin{proof}
+What the observer sees has the same distribution in both cases.
+\end{proof}
+
+\subsection*{The exact distribution in any window}
+
+\begin{theorem}\label{thm:law}
+Let $0 \le a < b$, and let $b_j = b\,r^{1-j}$ for $j = 1, 2, \dots$ In the echo process, the number of families with at least $j$ points in $(a,b]$ is Poisson distributed with mean
+\begin{equation}\label{eq:law}
+\nu_{\ge j} = \lambda\,p^{j-1}\Bigl[\,\pos{b_j - a} + \frac{q}{1-q}\,\pos{\min(b_j, ra) - a}\Bigr],
+\end{equation}
+where $\pos{x} = \max(x, 0)$. Hence $X((a,b])$ is compound Poisson as in \eqref{eq:cp}, with $\nu_j = \nu_{\ge j} - \nu_{\ge j+1}$.
+\end{theorem}
+\begin{proof}
+Let $x$ be an original point. The points $x, rx, r^2x, \dots$ increase, so those in $(a,b]$ are consecutive. The family of $x$ has at least $j$ points in $(a,b]$ if and only if, for some $i \ge 0$, its first point in the window is $r^ix$ and $j - 1$ more follow in the window. This means that
+\begin{itemize}
+\item $r^i x > a$, and either $i = 0$ or $r^{i-1}x \le a$ (the $i$-th point is the first one in the window),
+\item $r^{i+j-1}x \le b$, that is, $r^i x \le b_j$,
+\item the family has at least $i + j - 1$ echoes, which has probability $p^{i+j-1}$.
+\end{itemize}
+For $i = 0$, the original points with this property lie in $(a, b_j]$. For $i \ge 1$, the condition is $r^ix \in (a, \min(b_j, ra)]$, so they lie in an interval of length $r^{-i}\pos{\min(b_j, ra) - a}$. Original points arrive at rate $\lambda$, so adding up the means gives
+\[ \nu_{\ge j} = \lambda p^{j-1}\pos{b_j - a} + \sum_{i \ge 1} \lambda p^{i+j-1} r^{-i} \pos{\min(b_j, ra) - a}, \]
+and $\sum_{i \ge 1} p^i r^{-i} = q/(1-q)$. The rest is Corollary~\ref{cor:count}.
+\end{proof}
+
+\begin{corollary}\label{cor:pa}
+The number $N_t$ of points up to time $t$ has the P\'olya--Aeppli distribution $\PA(\lambda t, q)$. In particular,
+\[ \E N_t = \frac{\lambda t}{1-q} \qquad\text{and}\qquad \frac{\Var N_t}{\E N_t} = \frac{1+q}{1-q} > 1 . \]
+\end{corollary}
+\begin{proof}
+For $a = 0$ the second bracket in \eqref{eq:law} is zero, so $\nu_{\ge j} = \lambda p^{j-1}\, t\, r^{1-j} = \lambda t\,q^{j-1}$. This is $\PA(\lambda t, q)$, and the rest is \eqref{eq:pa}.
+\end{proof}
+
+\begin{remark}
+There is also a well-known \emph{P\'olya--Aeppli process}. Its counts have the same distribution, but it is a different process: its increments are independent, and it has several points at the same time. In the echo process, almost surely no two points coincide.
+\end{remark}
+
+\begin{proposition}[Variance and covariance]\label{prop:cov}
+For $0 \le a < b$,
+\[ \frac{\Var X((a,b])}{\E X((a,b])} = 1 + \frac{2}{b-a}\sum_{k \ge 1} q^k\,\pos{b - r^k a} . \]
+If $A$ and $B$ are bounded sets and all points of $A$ lie before all points of $B$, then
+\[ \Cov(X(A), X(B)) = \bar\lambda \sum_{k \ge 1} p^k\,\bigl|A \cap r^{-k}B\bigr|, \]
+where $|\cdot|$ is the length.
+\end{proposition}
+\begin{proof}
+In a Poisson cluster process, the families are independent and only points of the same family contribute to covariances: by (F3),
+\[ \Cov(X(A), X(B)) = \int \E\bigl[Z_x(A)\,Z_x(B)\bigr]\,\mu(\mathrm{d}x), \]
+which is the expected number of pairs $(y, y')$ of points of the same family with $y \in A$ and $y' \in B$. In the second claim, $y'$ must be a later echo of $y$. For each $k \ge 1$, the points $y$ of the process in $A \cap r^{-k}B$ have the expected number $\bar\lambda\,|A \cap r^{-k}B|$, and each has a $k$-th echo (in $B$) with probability $p^k$. This proves the second claim. For the variance, let $A = B = (a,b]$. The pairs with $y = y'$ contribute $\E X((a,b]) = \bar\lambda(b-a)$. The other pairs contribute, by the same argument and since each is counted in both orders, $2\bar\lambda\sum_k p^k\,|(a, b r^{-k}]|$, where the length is $\pos{b r^{-k} - a} = r^{-k}\pos{b - r^k a}$.
+\end{proof}
+
+\begin{example}[How the secret comes out]
+Compare the windows $A = (a, ra]$ and $B = (ra, r^2a]$, for example days 10 to 20 and days 20 to 40 when $r = 2$. By Theorem~\ref{thm:window}, in each of them the process is a Poisson process. But $A = r^{-1}B$, so $\Cov(X(A), X(B)) = \bar\lambda p\,(r-1)a$. The variances are $\bar\lambda(r-1)a$ and $\bar\lambda r(r-1)a$, so the correlation coefficient is
+\[ \frac{p}{\sqrt r} . \]
+For $p = 0.9$ and $r = 2$ this is $0.64$. Each window alone looks innocent, but together they give the echoes away.
+\end{example}
+
+\begin{proposition}[Long run]
+As $t \to \infty$, we have $N_t/t \to \bar\lambda$ almost surely, and $\displaystyle \frac{N_t - \bar\lambda t}{\sqrt t}$ converges in distribution to a normal variable with mean $0$ and variance $\displaystyle \bar\lambda\,\frac{1+q}{1-q}$.
+\end{proposition}
+\begin{proof}
+By Corollary~\ref{cor:pa}, $N_t$ has the distribution of a sum of a $\Po(\lambda t)$ number of independent geometric variables with finite variance, so the second claim is the central limit theorem for such sums. For the first, the variance of $N_t/t$ is $c/t$ for a constant $c$. By Chebyshev's inequality, $\P(|N_t/t - \bar\lambda| > \varepsilon) \le c/(\varepsilon^2 t)$. For $t = n^2$ these probabilities have a finite sum, so by the Borel--Cantelli lemma $N_{n^2}/n^2 \to \bar\lambda$ almost surely. For $n^2 \le t \le (n+1)^2$ we have $N_{n^2} \le N_t \le N_{(n+1)^2}$, and since $(n+1)^2/n^2 \to 1$, the claim follows for all $t$.
+\end{proof}
+
+% ================================================================================
+\section{The galaxy}\label{sec:galaxy}
+
+Now let the points be stars in the plane. An echo moves away from the centre and turns by an angle.
+
+\begin{definition}
+Let $\lambda > 0$, $r > 1$, $0 < p \le 1$, and let $\theta$ be an angle. In the \emph{galaxy} with these parameters, original stars form a Poisson process with rate $\lambda$ in the plane without its centre, $S = \R^2 \setminus \{0\}$. A star at distance $d$ and angle $\alpha$ has an echo at distance $rd$ and angle $\alpha + \theta$ with probability $p$. In this section,
+\[ q = \frac{p}{r^2} < 1 . \]
+\end{definition}
+
+If $\theta \ne 0$, then a star and its echoes lie on a \emph{logarithmic spiral}, the curve of snail shells and spiral galaxies: each time the angle grows by $\theta$, the distance is multiplied by $r$. Stretching by $r$ multiplies areas by $r^2$, and turning does not change them. So, as in Proposition~\ref{prop:rate}, the galaxy has the constant rate $\bar\lambda = \lambda/(1-q)$.
+
+\begin{theorem}[Hidden galaxy]\label{thm:galaxy}
+Let $0 \le b < c$.
+\begin{enumerate}[label=(\alph*)]
+\item The stars in the ring $\{b < |x| \le c\}$ form a Poisson process if and only if $c \le rb$.
+\item If $\theta = 2\pi/m$ for an integer $m \ge 2$, then the stars in a slice of the ring with opening angle $\theta$ form a Poisson process if $c \le r^m b$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+We use Theorem~\ref{thm:echofree}. (a) For the ring $W$, the set $\varphi^{-k}W$ is the ring $\{b r^{-k} < |x| \le c r^{-k}\}$, whatever $\theta$ is. So $W \cap \varphi^{-k}W = \{b < |x| \le c r^{-k}\}$. This is empty for all $k \ge 1$ if $c \le rb$, and has a positive area for $k = 1$ if $c > rb$.
+
+(b) Let $W$ be the slice $\{b < |x| \le c,\ \alpha_0 \le \text{angle} < \alpha_0 + \theta\}$. The set $\varphi^{-k}W$ is $W$, shrunk by $r^k$ and turned back by $k\theta = 2\pi k/m$. For $k = 1, \dots, m-1$, the angles of this set and of $W$ do not overlap. For $k \ge m$, its distances are at most $c r^{-m} \le b$, and so it does not overlap $W$ either.
+\end{proof}
+
+By part (b), an astronomer who looks at the sky through a narrow slit can look quite far and still see no structure.
+
+\begin{theorem}[Distances]\label{thm:radii}
+The squared distances $|x|^2$ of all stars $x$ in the galaxy form an echo process with rate $\pi\lambda$, ratio $r^2$ and probability $p$. In particular, the number of stars at distance at most $R$ has the distribution $\PA(\pi\lambda R^2, q)$.
+\end{theorem}
+\begin{proof}
+By (F2), the squared distances of the original stars form a Poisson process. The expected number of them in $(0,u]$ is the expected number of original stars in a disc of radius $\sqrt u$, which is $\pi\lambda u$. So their rate is $\pi\lambda$. An echo of a star at squared distance $u$ is at squared distance $r^2u$. This is the definition of the echo process, and the rest is Corollary~\ref{cor:pa}.
+\end{proof}
+
+\begin{corollary}
+The distribution of the distances of all stars does not depend on the twist $\theta$. So nobody who knows only the distances can find out anything about it.
+\end{corollary}
+
+So far the original stars were everywhere, and the spiral arms overlap. To see them, let the originals lie only in the centre, as in Figure~\ref{fig:galaxy}.
+
+\begin{proposition}[Visible galaxy]\label{prop:core}
+Suppose that original stars form a Poisson process with rate $\lambda$ in the disc $\{0 < |x| \le c\}$ only. Then for $n \ge 0$ the galaxy has the rate
+\[ \frac{\lambda\,q^n}{1-q} \qquad\text{in the ring } c\,r^{n-1} < |x| \le c\,r^n \]
+(for $n = 0$, in the disc $|x| \le c$). In each ring $\{b < |x| \le rb\}$ its stars still form a Poisson process.
+\end{proposition}
+\begin{proof}
+By the argument for Proposition~\ref{prop:rate}, the $k$-th echoes alone have rate $\lambda p^k r^{-2k} = \lambda q^k$ in the disc $\{|x| \le c r^k\}$, and $0$ outside. In the $n$-th ring these are the echoes with $k \ge n$, and $\sum_{k \ge n} \lambda q^k = \lambda q^n/(1-q)$. The second claim follows as in Theorem~\ref{thm:galaxy}(a): the sets $W \cap \varphi^{-k}W$ are empty.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{galaxy}
+\caption{A visible galaxy with $r = 1.08$, $\theta = 0.22$ and $p = 0.99$, and the stars between the two orange circles, whose radii have ratio $r$. The spiral arms are there for all to see, and yet the stars in the ring are exactly a Poisson process.}
+\label{fig:galaxy}
+\end{figure}
+
+This seems paradoxical, since the arms in Figure~\ref{fig:galaxy} cross the ring. But the arms are made of families, and inside the ring each family is represented by at most one star. Where that star is tells us nothing about any other star in the ring.
+
+% ================================================================================
+\section{Simulations and open questions}\label{sec:end}
+
+\paragraph{Simulations.} Figure~\ref{fig:windows} compares Theorem~\ref{thm:law} with simulations. Our repository~\cite{repo} contains the programs, and tests of the results in Corollary~\ref{cor:pa}, Theorems~\ref{thm:window}, \ref{thm:law} and~\ref{thm:galaxy} and Proposition~\ref{prop:cov}. They found no disagreement.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{windows}
+\caption{Number of points in three windows of the echo process with $\lambda = 2$, $p = 0.9$ and $r = 2$, in 20\,000 simulations. In the first window the process is Poisson.}
+\label{fig:windows}
+\end{figure}
+
+\paragraph{Open questions.}
+\begin{enumerate}
+\item \textbf{Nearly echo-free windows.} If $b$ is only a little larger than $ra$, then the process in $(a,b]$ is nearly Poisson. How well can the best test distinguish the two?
+\item \textbf{Two kinds of echoes.} Let every point have two possible echoes, given by two maps $\varphi$ and $\psi$. Now families are trees, and two ``cousins'' may meet in $W$ although neither is an echo of the other. Which sets are echo-free? In the plane, the families may be fractals.
+\item \textbf{Other impostors.} Which point processes on $(0,\infty)$ are Poisson processes in every window $(a, ra]$, but not on the whole axis? Is there a useful description of all of them?
+\item \textbf{Finding the twist.} Given one picture of a galaxy with originals everywhere, how can one best estimate $r$, $p$ and $\theta$?
+\end{enumerate}
+
+\paragraph{How this paper was made.} The processes, the proofs, the programs and the text were made with the help of Claude, an artificial intelligence by Anthropic.
+
+\begin{thebibliography}{99}\footnotesize\setlength{\itemsep}{0pt}
+\bibitem{bartlett} M.~S. Bartlett, The spectral analysis of point processes, \emph{Journal of the Royal Statistical Society~B} 25 (1963), 264--296.
+\bibitem{brown} T.~C. Brown, A.~Xia, How many processes have Poisson counts?, \emph{Stochastic Processes and their Applications} 98 (2002), 331--339.
+\bibitem{hawkes} A.~G. Hawkes, D.~Oakes, A cluster process representation of a self-exciting process, \emph{Journal of Applied Probability} 11 (1974), 493--503.
+\bibitem{kingman} J.~F.~C. Kingman, \emph{Poisson Processes}, Oxford University Press, 1993.
+\bibitem{last} G.~Last, M.~Penrose, \emph{Lectures on the Poisson Process}, Cambridge University Press, 2017.
+\bibitem{lee} P.~M. Lee, Some examples of infinitely divisible point processes, \emph{Studia Scientiarum Mathematicarum Hungarica} 3 (1968), 219--224.
+\bibitem{lewis} P.~A.~W. Lewis, A branching Poisson process model for the analysis of computer failure patterns, \emph{Journal of the Royal Statistical Society~B} 26 (1964), 398--456.
+\bibitem{milne} R.~K. Milne, M.~Westcott, Further results for Gauss--Poisson processes, \emph{Advances in Applied Probability} 4 (1972), 151--176.
+\bibitem{moran} P.~A.~P. Moran, A non-Markovian quasi-Poisson process, \emph{Studia Scientiarum Mathematicarum Hungarica} 2 (1967), 425--429.
+\bibitem{newman} D.~S. Newman, A new family of point processes which are characterized by their second moment properties, \emph{Journal of Applied Probability} 7 (1970), 338--358.
+\bibitem{neyman} J.~Neyman, E.~L. Scott, Statistical approach to problems of cosmology, \emph{Journal of the Royal Statistical Society~B} 20 (1958), 1--43.
+\bibitem{renyi} A.~R\'enyi, Remarks on the Poisson process, \emph{Studia Scientiarum Mathematicarum Hungarica} 2 (1967), 119--123.
+\bibitem{repo} The \emph{random-processes} repository, chapters 8.3 and 9.5, \url{https://github.com/benjaminsenk/random-processes}.
+\end{thebibliography}
+\end{document}

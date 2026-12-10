@@ -46,7 +46,7 @@ E(N_t) = \frac{\lambda t}{1 - q}, \qquad \frac{\mathrm{Var}(N_t)}{E(N_t)} = \fra
 
 ## How new is it?
 
-I made this one up, and a short search of the literature found no match. It belongs to the well-known class of Poisson cluster processes, so the ingredients are not new. But usual clusters are spread by *adding* random delays; here the delay is a *multiplication*, and that is what makes the theorem below work. The proof is complete and only a few lines long. It may well exist somewhere under a name I do not know.
+I made this one up, and a short search of the literature found no match. It belongs to the well-known class of Poisson cluster processes, so the ingredients are not new. Theorem 1 holds because the points of one family are never too close together. That argument is simple and surely known to specialists, and it also works for echoes after a fixed *delay*. (An earlier version of this page wrongly said that the multiplication was essential.) What the multiplication adds is Theorem 2, and the galaxies of [chapter 9.5](../../9-bizarre-processes/9.5-galaxy). All proofs are in [our paper](../../paper/echo/echo.pdf).
 
 ## How it is simulated
 

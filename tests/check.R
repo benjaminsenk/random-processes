@@ -406,6 +406,12 @@ for (q in c(0.5, 1)) {
   check(paste("variance / mean in (1.5, 9], p =", q), abs(var(w) / mean(w) / echo_dispersion(6, q, 2) - 1) < 0.08)
 }
 
+p <- paths_of(function() echo_path(1.5, 0.9, 2, 9), 5000)
+for (a in c(0, 1, 3)) {
+  w <- counts_at(p, 9) - counts_at(p, a)
+  check_law(sprintf("window (%g, 9], exact law", a), w, pmf_cdf(echo_window_pmf(max(w) + 5, a, 9, 1.5, 0.9, 2)))
+}
+
 cat("8.4 Evolving Galton-Watson\n")
 runs <- lapply(1:8000, function(i) evo_run(0.8, 0.3, 12)$size)
 alive <- vapply(runs, function(s) s[13] > 0, TRUE)
@@ -473,6 +479,13 @@ x <- count(0.5, 1.3)
 check_law("stars in a thin ring are Poisson", x, function(n) ppois(n, 60 / (1 - 0.9 / 1.69) * 0.25 * 0.69))
 x <- count(0.4, 2.2)
 check("variance / mean in a wide ring", abs(var(x) / mean(x) / galaxy_dispersion(2.2, 0.9, 1.3) - 1) < 0.09)
+
+x <- replicate(3000, {
+  s <- galaxy_stars(60, 0.95, 1.15, 2 * pi / 5)
+  sum(s$a %% (2 * pi) < 2 * pi / 5 & s$d > 1.15^-5)
+})
+check_law("stars in a long slice are Poisson", x,
+          function(n) ppois(n, 60 / (1 - 0.95 / 1.15^2) * (1 - 1.15^-10) / 5))
 
 cat("9.6 Daydream\n")
 v <- replicate(400, {

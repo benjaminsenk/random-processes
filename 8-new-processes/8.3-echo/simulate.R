@@ -35,6 +35,23 @@ echo_dispersion <- function(x, p, ratio) {
   }, numeric(1))
 }
 
+# Number of points in the window (a, b]: P(count = n), n = 0..n_max. The families
+# with at least j points there are Poisson with mean at_least[j] (see paper/echo).
+echo_window_pmf <- function(n_max, a, b, rate, p, ratio) {
+  q <- p / ratio
+  j <- seq_len(n_max + 1)
+  end <- b * ratio^(1 - j)
+  at_least <- rate * p^(j - 1) *
+    (pmax(end - a, 0) + q / (1 - q) * pmax(pmin(end, ratio * a) - a, 0))
+  exactly <- at_least - c(at_least[-1], 0)
+  pmf <- c(exp(-at_least[1]), numeric(n_max))
+  for (n in seq_len(n_max)) {
+    k <- seq_len(n)
+    pmf[n + 1] <- sum(k * exactly[k] * pmf[n - k + 1]) / n
+  }
+  pmf
+}
+
 # Figure: families of echoes | number of points | is it Poisson?
 echo_draw <- function(rate = 2, p = 0.9, ratio = 2, t_max = 20, n_sim = 5000) {
   e <- echo_points(rate, p, ratio, t_max)
