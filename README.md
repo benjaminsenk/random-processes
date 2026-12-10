@@ -1,5 +1,9 @@
 # Random processes
 
+### ▶ [Open the interactive website](https://benjaminsenk.github.io/random-processes/)
+
+Play with twelve invented random processes in your browser: move the sliders and watch what happens.
+
 Simulations of random processes in R, with one chapter for each process. There are 54 so far, in 9 families. A chapter explains the process, simulates it, and compares the simulation with the theory.
 
 ## Chapters
@@ -125,10 +129,6 @@ flowchart LR
   EC -->|in the plane| GA
   W -->|time machine| TT
 ```
-
-## The website
-
-[`docs/index.html`](docs/index.html) is an interactive version of the atlas: twelve invented processes with sliders, running in the browser. Download it and open it, no installation needed.
 
 ## The atlas
 
