@@ -24,7 +24,7 @@ The log of the distance to the lamp is a random walk, because each step multipli
 d = -\sum_{k=1}^{\infty} \frac{h^k}{k}\, \cos(k\alpha)\, e^{-k^2\sigma^2/2} .
 ```
 
-*Proof.* $\log|1 - he^{i\theta}|$ is the real part of $\log(1 - he^{i\theta}) = -\sum h^k e^{ik\theta}/k$. Now take the mean, with $E\cos(k\Theta) = \cos(k\alpha)\,e^{-k^2\sigma^2/2}$ for a normal angle. ∎
+*Proof.* $\log|1 - he^{i\theta}|$ is the real part of $\log(1 - he^{i\theta}) = -\sum h^k e^{ik\theta}/k$. Now take the mean, with $E\cos(k\Theta) = \cos(k\alpha) e^{-k^2\sigma^2/2}$ for a normal angle. ∎
 
 - **The safe angle is just below 90°.** With $h = 0.1$: 87.1° for a sober moth, 88.6° for $\sigma = 40°$.
 - **Being drunk saves nobody, but it takes longer.** More error brings $d$ closer to 0, and hardly changes its sign.
