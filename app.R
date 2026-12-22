@@ -406,6 +406,40 @@ chapter("8 New processes", "8.17 Drunk sailors",
        stagger = num("Staggering", 0.5, 2, 1, 0.1)),
   function(v) sailors_draw(v$n, v$heavy, v$stagger, n_sim = 100))
 
+chapter("8 New processes", "8.18 Zeno's drunk tortoise",
+  list(speed = num("Speed of Achilles", 0.5, 8, 1, 0.5),
+       stagger = num("Staggering of the tortoise", 0.2, 3, 1, 0.1),
+       start = num("Distance at the start", 0, 50, 6, 1),
+       stages = num("Stages", 2, 100, 25, 1)),
+  function(v) zeno_draw(v$speed, v$stagger, v$start, v$stages, n_sim = 2000))
+
+chapter("8 New processes", "8.19 Noon gun",
+  list(n = num("People", 3, 60, 20, 1),
+       error = num("Error in minutes", 0.1, 5, 1, 0.1),
+       days = num("Days", 50, 1000, 500, 50)),
+  function(v) town_draw(v$n, v$error, v$days, n_sim = 60))
+
+chapter("8 New processes", "8.20 Drunk die",
+  list(rolls = num("Rolls", 5, 2000, 150, 5)),
+  function(v) die_draw(v$rolls, n_sim = 20000))
+
+chapter("8 New processes", "8.21 Worn-out Galton board",
+  list(rows = num("Rows of pegs", 2, 20, 12, 1),
+       a = num("Hardness of the pegs", 0.05, 20, 0.5, 0.05),
+       balls = num("Balls", 1, 5000, 2000, 100)),
+  function(v) worn_draw(v$rows, v$a, v$balls, n_sim = 500))
+
+chapter("8 New processes", "8.22 Earworm",
+  list(notes = num("Notes", 3, 12, 8, 1),
+       a = num("Curiosity", 0.01, 3, 0.1, 0.01),
+       n = num("Length of the tune", 20, 300, 100, 10)),
+  function(v) earworm_draw(v$notes, v$a, v$n, n_sim = 1000))
+
+chapter("8 New processes", "8.23 Hungry fish",
+  list(n = num("Fish", 2, 60, 20, 1),
+       largest = num("Size of the largest", 1, 50, 10, 1)),
+  function(v) fish_draw(v$n, v$largest, n_sim = 2000))
+
 chapter("9 Bizarre processes", "9.1 Procrastinator",
   list(eagerness = num("Eagerness", 0.2, 5, 1, 0.2),
        delay = num("Mean postponement", 0.5, 3, 1, 0.5),

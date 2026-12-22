@@ -69,4 +69,4 @@ In the pictures, every sailor. For the times, the tilt alone, which is exact by 
 **Try:** `heavy <- 0.8`, then `heavy <- 2`.
 
 ---
-[← 8.16 Spider](../8.16-spider) · [All chapters](../../README.md) · Next: [9.1 Procrastinator →](../../9-bizarre-processes/9.1-procrastinator)
+[← 8.16 Spider](../8.16-spider) · [All chapters](../../README.md) · Next: [8.18 Zeno's drunk tortoise →](../8.18-zeno)

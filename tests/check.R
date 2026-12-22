@@ -538,6 +538,72 @@ for (h in c(0.8, 1, 2)) check_mean(paste("mean time until it capsizes, top-heavy
 end <- replicate(400, { s <- sailors_ship(9, 0.5, 1, 1.5); tail(s$tilt, 1) })
 check_mean("variance of the tilt of a whole ship", end^2, (1 - exp(-1.5)) / 9)
 
+cat("8.18 Zeno's drunk tortoise\n")
+D <- zeno_distances(30, 2, 1.5, 100, 20000)
+check_mean("mean distance in the long run", D[31, ], zeno_mean(2, 1.5))
+R <- matrix(rexp(20000 * 30), 20000)             # squared length / 2
+prod_law <- 1.5^2 / 2 * exp(as.vector(log(2 * R) %*% (2^-(1:30))))
+check("the law is the infinite product", suppressWarnings(ks.test(D[31, ], prod_law)$p.value) > 0.001)
+check("the start is forgotten", { set.seed(5); a <- zeno_distances(30, 1, 1, 1e6); set.seed(5); b <- zeno_distances(30, 1, 1, 1e-6); abs(a[31] / b[31] - 1) < 1e-6 })
+z <- replicate(2000, { l <- zeno_chase(12, 2, 1.5, 3, 5)$looks; sqrt(sum((l[14, ] - l[13, ])^2)) })
+check_mean("a whole chase agrees", z, zeno_mean(2, 1.5))
+
+cat("8.19 Noon gun\n")
+s <- replicate(3000, { X <- town_clocks(6, 2, 25); c(X[26, 2], X[26, 2] - X[26, 3], town_clocks(6, 2, 25, TRUE)[26, 2]) })
+check_mean("error, nobody knows", s[1, ]^2, town_error(25, 6, 2)^2)
+check_mean("difference of two clocks", s[2, ]^2, town_difference(25, 6, 2)^2)
+check_mean("error, one person knows", s[3, ]^2, town_error(25, 6, 2, TRUE)^2)
+check("limits", abs(town_error(1e5, 6, 2, TRUE) - 2 * sqrt(5)) < 1e-9 && abs(town_difference(1e5, 6, 2) - 2 * sqrt(2) * 5 / 2) < 1e-9)
+
+cat("8.20 Drunk die\n")
+d <- die_roll(8, 40000)
+check("sides stay different", all(d$top != d$north, d$top != d$east, d$north != d$east, d$top + d$north != 7, d$top + d$east != 7, d$north + d$east != 7))
+for (n in 2:3) check_mean(paste("first number again after", n, "rolls"), d$top[n + 1, ] == 1, die_same(n))
+check_mean("the next number is 3.5 on average, after a 6", d$top[8, d$top[7, ] == 6], 3.5)
+check_mean("variance of the sum of 8 numbers", (colSums(d$top[2:9, ]) - 28)^2, die_sum_var(8))
+home <- d$x[9, ] == 0 & d$y[9, ] == 0
+p <- die_home(8)
+check("12 positions at home", sum(p > 0) == 12 && length(unique(paste(d$top[9, home], d$north[9, home], d$east[9, home]))) == 12)
+check_mean("position at home as at the start", (d$top[9, ] == 1 & d$north[9, ] == 2)[home], p[1])
+check("in the long run all 12 are equally likely", max(abs(die_home(80)[1:12] - 1 / 12)) < 0.001)
+
+cat("8.21 Worn-out Galton board\n")
+b <- replicate(6000, worn_board(6, 7, 0.4)$bin)
+check_law("the first ball is binomial", b[1, ], function(q) pbinom(q, 7, 0.5))
+check_law("the sixth ball is binomial", b[6, ], function(q) pbinom(q, 7, 0.5))
+check_mean("two balls in the same bin", b[2, ] == b[5, ], worn_same_bin(7, 0.4))
+check("hard pegs: the usual board", abs(worn_same_bin(7, 1e12) - sum(dbinom(0:7, 7, 0.5)^2)) < 1e-9)
+w <- worn_board(50, 5, 1)
+check("no ball is lost", all(rowSums(w$left + w$right) == 50))
+
+cat("8.22 Earworm\n")
+check_mean("goes on as before", replicate(5000, earworm_repeats(5, 0.3)), earworm_same(5, 0.3))
+same <- function(f) replicate(5000, { x <- f(12, 3, 0.4); c(sum(x[4:12] == x[1:9]), length(unique(x)), sum(x[3:12] == x[1:10])) })
+u <- same(earworm)
+v <- same(earworm_markov)
+for (i in 1:3) check(paste("learned or born with it, statistic", i), abs(t.test(u[i, ], v[i, ])$statistic) < 4)
+
+cat("8.23 Hungry fish\n")
+size <- c(1, 2, 3, 6)
+r <- replicate(6000, unlist(fish_pond(size)[c("last", "meals")]))
+for (i in c(1, 4)) check_mean(paste("fish", i, "is the last one"), r[1, ] == i, size[i] / 12)
+check_mean("meals of the last fish, any sizes", r[2, ], fish_meals(4))
+hunt <- function(size) {                          # the largest always hunts the smallest
+  id <- seq_along(size)
+  while (length(size) > 1) {
+    o <- order(size)
+    id <- id[o]
+    size <- size[o]
+    m <- length(size)
+    if (runif(1) < size[1] / (size[1] + size[m])) id[m] <- id[1]
+    size[m] <- size[1] + size[m]
+    size <- size[-1]
+    id <- id[-1]
+  }
+  id
+}
+check_mean("the way they meet does not matter", replicate(6000, hunt(size)) == 2, 2 / 12)
+
 cat("9.1 Procrastinator\n")
 for (e in c(0.7, 2)) {
   p <- paths_of(function() procr_path(e, 1.5, 60))

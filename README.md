@@ -2,9 +2,9 @@
 
 ### ▶ [Open the interactive website](https://benjaminsenk.github.io/random-processes/)
 
-Play with twenty-four invented random processes in your browser: move the sliders and watch what happens.
+Play with thirty invented random processes in your browser: move the sliders and watch what happens.
 
-Simulations of random processes in R, with one chapter for each process. There are 66 so far, in 9 families. A chapter explains the process, simulates it, and compares the simulation with the theory.
+Simulations of random processes in R, with one chapter for each process. There are 72 so far, in 9 families. A chapter explains the process, simulates it, and compares the simulation with the theory.
 
 ## Chapters
 
@@ -77,6 +77,12 @@ Simulations of random processes in R, with one chapter for each process. There a
 | 8.15 | [Love chase](8-new-processes/8.15-love-chase) | ★☆☆ | continuous | everybody runs after somebody, and only a few matter |
 | 8.16 | [Spider](8-new-processes/8.16-spider) | ★★☆ | discrete | a web that catches itself |
 | 8.17 | [Drunk sailors](8-new-processes/8.17-drunk-sailors) | ★★☆ | continuous | does a larger crew make a ship safer? |
+| 8.18 | [Zeno's drunk tortoise](8-new-processes/8.18-zeno) | ★★☆ | 2D | Achilles never catches a drunk tortoise, however fast he runs |
+| 8.19 | [Noon gun](8-new-processes/8.19-noon-gun) | ★★☆ | discrete | a town that agrees on the time, and is wrong |
+| 8.20 | [Drunk die](8-new-processes/8.20-drunk-die) | ★★☆ | 2D | a die that rolls over its edges, and half of its positions are impossible |
+| 8.21 | [Worn-out Galton board](8-new-processes/8.21-worn-board) | ★★☆ | discrete | each ball is perfectly random, all together are not |
+| 8.22 | [Earworm](8-new-processes/8.22-earworm) | ★★☆ | discrete | a tune that learns its habits, or did it always have them? |
+| 8.23 | [Hungry fish](8-new-processes/8.23-hungry-fish) | ★☆☆ | discrete | in a pond where fish eat fish, who is left? |
 | **9** | **[Bizarre processes](9-bizarre-processes)** | | | **Strange rules, strange behaviour** |
 | 9.1 | [Procrastinator](9-bizarre-processes/9.1-procrastinator) | ★★☆ | continuous | works only under pressure, and then moves the deadline |
 | 9.2 | [Time traveller](9-bizarre-processes/9.2-time-traveller) | ★★☆ | discrete, more or less | a random walk that goes back and changes its own past |
@@ -110,6 +116,7 @@ flowchart LR
   subgraph S5 [5 Markov chains]
     Q[5.5 Queue]
     SI[5.6 SIR epidemic]
+    PU[5.3 Polya urn]
   end
   subgraph S6 [6 Brownian]
     B[6.1 Brownian motion] -->|add a spring| O[6.4 Ornstein-Uhlenbeck]
@@ -128,6 +135,10 @@ flowchart LR
     MO[8.13 Monkey]
     SA[8.17 Drunk sailors]
     PL[8.12 Drunk planet]
+    ZE[8.18 Zeno's drunk tortoise]
+    DI[8.20 Drunk die]
+    WB[8.21 Worn-out Galton board]
+    EA[8.22 Earworm]
   end
   subgraph S9 [9 Bizarre]
     GA[9.5 Galaxy]
@@ -155,6 +166,10 @@ flowchart LR
   W -->|on a keyboard| MO
   O -->|a whole crew| SA
   B -->|energy of an orbit| PL
+  B -->|chased by Achilles| ZE
+  W -->|with a die| DI
+  PU -->|an urn at each peg| WB
+  PU -->|an urn for each note| EA
 ```
 
 ## The atlas

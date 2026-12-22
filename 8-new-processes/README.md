@@ -21,5 +21,11 @@ Processes made for this repository: some change a parameter of a known process i
 | 8.15 | [Love chase](8.15-love-chase) | ★☆☆ | everybody runs after somebody, and only a few matter |
 | 8.16 | [Spider](8.16-spider) | ★★☆ | a web that catches itself |
 | 8.17 | [Drunk sailors](8.17-drunk-sailors) | ★★☆ | does a larger crew make a ship safer? |
+| 8.18 | [Zeno's drunk tortoise](8.18-zeno) | ★★☆ | Achilles never catches a drunk tortoise, however fast he runs |
+| 8.19 | [Noon gun](8.19-noon-gun) | ★★☆ | a town that agrees on the time, and is wrong |
+| 8.20 | [Drunk die](8.20-drunk-die) | ★★☆ | a die that rolls over its edges, and half of its positions are impossible |
+| 8.21 | [Worn-out Galton board](8.21-worn-board) | ★★☆ | each ball is perfectly random, all together are not |
+| 8.22 | [Earworm](8.22-earworm) | ★★☆ | a tune that learns its habits, or did it always have them? |
+| 8.23 | [Hungry fish](8.23-hungry-fish) | ★☆☆ | in a pond where fish eat fish, who is left? |
 
 [← All chapters](../README.md)
