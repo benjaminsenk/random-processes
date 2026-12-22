@@ -65,4 +65,4 @@ Day by day, exactly as defined.
 **Try:** `forget <- 0`, then `forget <- 0.1`.
 
 ---
-[← 8.28 Shonen hero](../8.28-shonen-hero) · [All chapters](../../README.md) · Next: [9.1 Procrastinator →](../../9-bizarre-processes/9.1-procrastinator)
+[← 8.28 Shonen hero](../8.28-shonen-hero) · [All chapters](../../README.md) · Next: [8.30 Crossing a street in Hanoi →](../8.30-hanoi-crossing)

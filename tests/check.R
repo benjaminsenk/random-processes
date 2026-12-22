@@ -653,6 +653,67 @@ check("you never know more than (1 - f) / f", abs(mean(k[-(1:100)]) - 9) < 0.5)
 x <- time_loop(40, 0.5, 0.1, 3000)
 check("bound for getting free", loop_bound(40, 0.5, 0.1) < 1e-7 && !x$free)
 
+cat("8.30 Crossing a street in Hanoi\n")
+s <- replicate(3000, { s <- street(3, 0.7, 200); b <- start_lanes(s, 1.2); c(start_tourist(s, 1.2) + 3.6, b[3] + 1.2) })
+check_mean("waits for a free street", s[1, ], time_tourist(3, 0.7, 1.2))
+check_mean("lane by lane", s[2, ], time_lanes(3, 0.7, 1.2))
+x <- street(4, 0.8, 500)
+a <- start_tourist(x, 1)
+check("the way is really free", all(vapply(1:4, function(j) !any(x[[j]] > a + j - 1 + 1e-9 & x[[j]] < a + j - 1e-9), TRUE)))
+
+cat("8.31 Songkran\n")
+check("odd number: somebody stays dry", all(replicate(400, any(songkran_buckets(sample(c(3, 5, 7, 9, 21), 1)) == 0))))
+b <- replicate(4000, songkran_buckets(4, FALSE)[1])
+for (k in 0:2) check_mean(paste("circle of 4, buckets:", k), b == k, c(0.25, 0.5, 0.25)[k + 1])
+check_mean("large circle, dry", replicate(1500, songkran_buckets(50, FALSE)[7]) == 0, 0.25)
+check("never more than 5 buckets", max(replicate(100, songkran_buckets(200))) <= 5)
+check("3 people: always a winner", all(replicate(100, tail(songkran_game(3), 1)) == 1))
+
+cat("8.32 Amidakuji\n")
+check("nobody ends at the same place", all(replicate(200, !anyDuplicated(amida(9, 30)$place[31, ]))))
+e <- replicate(6000, amida(6, 14)$place[15, 2])
+p <- amida_prob(6, 14, 2)
+for (j in c(1, 2, 5)) check_mean(paste("second person ends at line", j), e == j, p[j])
+check("probabilities add up", abs(sum(p) - 1) < 1e-12 && abs(amida_prob(6, 0, 2)[2] - 1) < 1e-12)
+check("many rungs are fair", max(abs(amida_prob(8, 1000) - 1 / 8)) < 1e-6)
+
+cat("8.33 Red envelopes\n")
+X <- envelopes(40000, 6, 60)
+check("no money is lost", max(abs(rowSums(X) - 60)) < 1e-9 && min(X) >= 0)
+s <- envelope_sd(6, 60)
+for (k in c(1, 4, 6)) {
+  check_mean(paste("mean of person", k), X[, k], 10)
+  check_mean(paste("variance of person", k), (X[, k] - 10)^2, s[k]^2)
+}
+check("the spread grows, the last two are alike", all(diff(s)[1:4] > 0) && abs(s[5] - s[6]) < 1e-9)
+
+cat("8.34 Ikat\n")
+S <- replicate(20000, ikat_shift(21, 1.5)[c(6, 21)])
+check_mean("contrast after 5 threads", cos(2 * pi * S[1, ] / 15), ikat_contrast(5, 15, 1.5))
+check_mean("contrast after 20 threads", cos(2 * pi * S[2, ] / 30), ikat_contrast(20, 30, 1.5))
+check("no slip: the design", identical(ikat_cloth(30, 30, 12, 0), t(vapply(1:30, function(i) ikat_design(i, 1:30, 12), numeric(30)))))
+
+cat("8.35 Archipelago\n")
+f <- replicate(150, { f <- landscape(128, 5); c(mean(f^2), euler_number(f > 1), euler_number(f > -0.5)) })
+check_mean("variance 1", f[1, ], 1)
+s <- landscape_slope(128, 5)
+check("islands minus lakes, level 1", abs(mean(f[2, ]) / euler_mean(1, s) - 1) < 0.06)
+check("islands minus lakes, level -0.5", abs(mean(f[3, ]) / euler_mean(-0.5, s) - 1) < 0.08)
+m <- matrix(FALSE, 20, 20)
+m[3:8, 3:8] <- TRUE
+m[5:6, 5:6] <- FALSE
+m[12:14, 12:14] <- TRUE
+check("two islands, one lake", euler_number(m) == 1 && count_pieces(m) == 2 && count_pieces(!m, TRUE) == 2)
+
+cat("8.36 Kolam\n")
+k <- lapply(c(5, 15, 25, 40), function(b) kolam_grow(6, 5, 0, b))
+check("counted with a finger", all(vapply(k, function(k) kolam_trace(6, 5, k$bridges) == tail(k$lines, 1), TRUE)))
+k <- replicate(50, { k <- kolam_grow(7, 6, 1); c(tail(k$lines, 1), nrow(k$bridges)) })
+check("careful: always one line, after wh - 1 bridges", all(k[1, ] == 1, k[2, ] == 41))
+check("3 x 3 dots: 192 kolams with one line", abs(10^kolam_single(3, 3) - 192) < 1e-6)
+r <- replicate(20000, { b <- kolam_bridges(2, 3)[runif(7) < 0.5, , drop = FALSE]; nrow(b) == 5 && kolam_trace(2, 3, b) == 1 })
+check_mean("one line by chance, 2 x 3 dots", r, 10^kolam_single(2, 3) / 2^7)
+
 cat("9.1 Procrastinator\n")
 for (e in c(0.7, 2)) {
   p <- paths_of(function() procr_path(e, 1.5, 60))

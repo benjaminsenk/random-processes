@@ -476,6 +476,41 @@ chapter("8 New processes", "8.29 Time loop",
        forget = num("Forget each night", 0.01, 0.3, 0.05, 0.01)),
   function(v) loop_draw(v$n, v$q, v$forget, n_sim = 50))
 
+chapter("8 New processes", "8.30 Crossing a street in Hanoi",
+  list(lanes = num("Lanes", 1, 10, 6, 1),
+       rate = num("Bikes per second in each lane", 0.1, 1, 0.6, 0.05),
+       step = num("Seconds for one lane", 0.5, 1.5, 1, 0.1)),
+  function(v) hanoi_draw(v$lanes, v$rate, v$step, n_sim = 100))
+
+chapter("8 New processes", "8.31 Songkran",
+  list(n = num("People", 2, 150, 41, 1)),
+  function(v) songkran_draw(v$n, n_sim = 300))
+
+chapter("8 New processes", "8.32 Amidakuji",
+  list(n = num("People", 2, 20, 8, 1),
+       rungs = num("Rungs", 1, 300, 24, 1)),
+  function(v) amida_draw(v$n, v$rungs, n_sim = 1000))
+
+chapter("8 New processes", "8.33 Red envelopes",
+  list(n = num("People", 2, 50, 10, 1),
+       money = num("Money", 10, 1000, 100, 10)),
+  function(v) envelope_draw(v$n, v$money, n_sim = 20000))
+
+chapter("8 New processes", "8.34 Ikat",
+  list(size = num("Size of the pattern", 10, 120, 60, 5),
+       slip = num("Slip of the threads", 0, 8, 2, 0.25)),
+  function(v) ikat_draw(v$size, v$slip, n_sim = 500))
+
+chapter("8 New processes", "8.35 Archipelago",
+  list(level = num("Sea level", -3, 3, 1, 0.1),
+       rough = num("Roughness", 2, 14, 6, 1)),
+  function(v) archipelago_draw(v$level, v$rough, n_sim = 16))
+
+chapter("8 New processes", "8.36 Kolam",
+  list(w = num("Dots in a row", 2, 20, 9, 1),
+       h = num("Rows", 2, 14, 9, 1)),
+  function(v) kolam_draw(v$w, v$h, n_sim = 40))
+
 chapter("9 Bizarre processes", "9.1 Procrastinator",
   list(eagerness = num("Eagerness", 0.2, 5, 1, 0.2),
        delay = num("Mean postponement", 0.5, 3, 1, 0.5),

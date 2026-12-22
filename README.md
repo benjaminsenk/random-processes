@@ -2,9 +2,9 @@
 
 ### ▶ [Open the interactive website](https://benjaminsenk.github.io/random-processes/)
 
-Play with thirty-six invented random processes in your browser: move the sliders and watch what happens.
+Play with forty-three random processes in your browser: move the sliders and watch what happens.
 
-Simulations of random processes in R, with one chapter for each process. There are 78 so far, in 9 families. A chapter explains the process, simulates it, and compares the simulation with the theory.
+Simulations of random processes in R, with one chapter for each process. There are 85 so far, in 9 families. A chapter explains the process, simulates it, and compares the simulation with the theory.
 
 ## Chapters
 
@@ -89,6 +89,13 @@ Simulations of random processes in R, with one chapter for each process. There a
 | 8.27 | [River of seven names](8-new-processes/8.27-seven-names) | ★★☆ | 2D | rivers that hide under the ground, change their names, and meet all the same |
 | 8.28 | [Shonen hero](8-new-processes/8.28-shonen-hero) | ★☆☆ | discrete | why every villain is stronger than the last, and nothing ever changes |
 | 8.29 | [Time loop](8-new-processes/8.29-time-loop) | ★★☆ | discrete | you live the same day again and again, and you forget |
+| 8.30 | [Crossing a street in Hanoi](8-new-processes/8.30-hanoi-crossing) | ★★☆ | continuous | Vietnam: whoever waits for a free street waits for ever |
+| 8.31 | [Songkran](8-new-processes/8.31-songkran) | ★★☆ | 2D | Thailand: in every water fight with an odd number of people, somebody stays dry |
+| 8.32 | [Amidakuji](8-new-processes/8.32-amidakuji) | ★★☆ | discrete | Japan: a lottery that is perfect and unfair |
+| 8.33 | [Red envelopes](8-new-processes/8.33-red-envelopes) | ★☆☆ | discrete | China: does it matter who opens the red envelope first? |
+| 8.34 | [Ikat](8-new-processes/8.34-ikat) | ★★☆ | 2D | Uzbekistan: silk threads that slip, and turn a pattern into clouds |
+| 8.35 | [Archipelago](8-new-processes/8.35-archipelago) | ★★★ | 2D | Indonesia: at which sea level are there the most islands? |
+| 8.36 | [Kolam](8-new-processes/8.36-kolam) | ★★☆ | 2D | India: a line around dots, and when it is only one line |
 | **9** | **[Bizarre processes](9-bizarre-processes)** | | | **Strange rules, strange behaviour** |
 | 9.1 | [Procrastinator](9-bizarre-processes/9.1-procrastinator) | ★★☆ | continuous | works only under pressure, and then moves the deadline |
 | 9.2 | [Time traveller](9-bizarre-processes/9.2-time-traveller) | ★★☆ | discrete, more or less | a random walk that goes back and changes its own past |
@@ -148,6 +155,9 @@ flowchart LR
     VB[8.24 Volleyball]
     DR[8.26 Ljubljana dragon]
     SN[8.27 River of seven names]
+    HA[8.30 Hanoi]
+    AM[8.32 Amidakuji]
+    IK[8.34 Ikat]
   end
   subgraph S9 [9 Bizarre]
     GA[9.5 Galaxy]
@@ -180,6 +190,9 @@ flowchart LR
   W -->|the winner serves| VB
   W -->|folded from paper| DR
   W -->|rivers that join| SN
+  P -->|gaps in the traffic| HA
+  W -->|everybody at once| AM
+  W -->|threads that slip| IK
   PU -->|an urn at each peg| WB
   PU -->|an urn for each note| EA
 ```

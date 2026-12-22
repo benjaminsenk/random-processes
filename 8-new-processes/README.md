@@ -33,5 +33,12 @@ Processes made for this repository: some change a parameter of a known process i
 | 8.27 | [River of seven names](8.27-seven-names) | ★★☆ | rivers that hide under the ground, change their names, and meet all the same |
 | 8.28 | [Shonen hero](8.28-shonen-hero) | ★☆☆ | why every villain is stronger than the last, and nothing ever changes |
 | 8.29 | [Time loop](8.29-time-loop) | ★★☆ | you live the same day again and again, and you forget |
+| 8.30 | [Crossing a street in Hanoi](8.30-hanoi-crossing) | ★★☆ | Vietnam: whoever waits for a free street waits for ever |
+| 8.31 | [Songkran](8.31-songkran) | ★★☆ | Thailand: in every water fight with an odd number of people, somebody stays dry |
+| 8.32 | [Amidakuji](8.32-amidakuji) | ★★☆ | Japan: a lottery that is perfect and unfair |
+| 8.33 | [Red envelopes](8.33-red-envelopes) | ★☆☆ | China: does it matter who opens the red envelope first? |
+| 8.34 | [Ikat](8.34-ikat) | ★★☆ | Uzbekistan: silk threads that slip, and turn a pattern into clouds |
+| 8.35 | [Archipelago](8.35-archipelago) | ★★★ | Indonesia: at which sea level are there the most islands? |
+| 8.36 | [Kolam](8.36-kolam) | ★★☆ | India: a line around dots, and when it is only one line |
 
 [← All chapters](../README.md)
