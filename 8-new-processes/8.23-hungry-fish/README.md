@@ -62,4 +62,4 @@ Exactly as defined.
 **Try:** `n <- 100; largest <- 1` (all fish have the same size).
 
 ---
-[← 8.22 Earworm](../8.22-earworm) · [All chapters](../../README.md) · Next: [9.1 Procrastinator →](../../9-bizarre-processes/9.1-procrastinator)
+[← 8.22 Earworm](../8.22-earworm) · [All chapters](../../README.md) · Next: [8.24 Volleyball →](../8.24-volleyball)

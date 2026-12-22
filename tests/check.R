@@ -604,6 +604,55 @@ hunt <- function(size) {                          # the largest always hunts the
 }
 check_mean("the way they meet does not matter", replicate(6000, hunt(size)) == 2, 2 / 12)
 
+cat("8.24 Volleyball\n")
+won <- function(p) p[nrow(p), 1] > p[nrow(p), 2]
+check("server at 24:24 wins with 1 / (3 - 2s)", all(abs(sapply(c(0.1, 0.5, 0.8), function(s) volley_deuce(s, s) - 1 / (3 - 2 * s))) < 1e-12))
+e <- replicate(4000, { p <- volley_set(0.4, 0.25, start = c(24, 24), a_serves = FALSE); c(won(p), nrow(p) - 1) })
+check_mean("different teams from 24:24", e[1, ], volley_deuce(0.4, 0.25, FALSE))
+check_mean("length after 24:24", replicate(4000, nrow(volley_set(0.3, 0.3, start = c(24, 24))) - 1), 2 / 0.3)
+check_mean("a whole set", replicate(4000, won(volley_set(0.4, 0.33))), volley_win(0.4, 0.33))
+d <- replicate(3000, { p <- volley_set(1 / 3, 1 / 3, to = 300); p[401, 1] - p[401, 2] })
+check_mean("variance of the difference per rally", d^2 / 400, 0.5 * (1 + 2 / 3 / 400 * 1.5))
+
+cat("8.25 Fire, water, grass\n")
+b <- replicate(4000, { s <- types_battle(c(2, 5, 4), 40); c(prod(s[min(41, nrow(s)), ]), 0) })[1, ]
+check_mean("mean product after 40 meetings", b, types_product(40, c(2, 5, 4)))
+w <- replicate(3000, which.max({ s <- types_battle(c(2, 5, 4)); s[nrow(s), ] }))
+p <- types_win(c(2, 5, 4))
+for (i in 1:3) check_mean(paste("winner", i), w == i, p[i])
+check("two fire creatures against 10 and 10", abs(sum(types_win(c(2, 10, 10))) - 1) < 1e-9 && which.max(types_win(c(2, 10, 10))) == 1)
+
+cat("8.26 Ljubljana dragon\n")
+dragons <- lapply(1:30, function(i) dragon_turns(sample(c(-1, 1), 9, TRUE)))
+check("tail to head is exactly the root of the length", all(vapply(dragons, function(t) abs(Mod(tail(dragon_path(t), 1)) - sqrt(512)) < 1e-9, TRUE)))
+check("no way is used twice", all(vapply(dragons, function(t) { z <- dragon_path(t); m <- round(2 * (z[-1] + z[-length(z)]) / 2 * 2); !anyDuplicated(paste(Re(m), Im(m))) }, TRUE)))
+check("mistakes do not change the mean square (exact)", all(sapply(c(0.01, 0.2, 0.5, 0.9), function(p) abs(dragon_mean_square(dragons[[1]], p) - 512)) < 1e-6))
+for (p in c(0.05, 0.3)) check_mean(paste("mean square, simulated, mistakes", p), replicate(4000, Mod(tail(dragon_path(dragon_snap(dragons[[2]], p)), 1))^2), 512)
+
+cat("8.27 River of seven names\n")
+r <- rivers(4000, 40, 0.2, 0.3)
+ups <- colSums(r$below[1:40, ] & !r$below[2:41, ])
+check("mean number of names", abs(mean(ups) + 1 - rivers_names(40, 0.2, 0.3)) < 0.25)
+r <- rivers(6000, 600, 0, 1)
+check("no karst: 1 / sqrt(pi m) rivers per place", abs(rivers_left(r)[601] / 6000 * sqrt(pi * 600) - 1) < 0.08)
+check("rivers never part again", all(apply(r$id, 1, function(i) length(unique(i))) == cummin(rivers_left(r))))
+r <- rivers(8, 4000, 0.3, 0.2)
+check("in the end there is one river", rivers_left(r)[4001] == 1)
+
+cat("8.28 Shonen hero\n")
+for (s in c(1e-9, 1e9)) check("share of victories does not depend on the start", abs(mean(hero_story(1e5, 1.5, 2, s)$win) - hero_wins(1.5, 2)) < 0.003)
+check("nor on how the fights are decided", abs(mean(hero_story(1e5, 1.5, 2, k = 5)$win) - hero_wins(1.5, 2)) < 0.003)
+check("growth of the power", abs(tail(hero_story(1e5, 1.5, 2)$hero, 1) / 1e5 / hero_growth(1.5, 2) - 1) < 0.01)
+
+cat("8.29 Time loop\n")
+check_mean("perfect memory", replicate(4000, time_loop(8, 0.3)$days), loop_days(8, 0.3))
+check("at most n + 1 days", all(replicate(300, time_loop(8, 0.3)$days) <= 9))
+check_mean("no memory", replicate(3000, time_loop(8, 0.3, 1, 1e5)$days), 0.7^-8)
+k <- time_loop(300, 0.5, 0.1, 6000)$knew
+check("you never know more than (1 - f) / f", abs(mean(k[-(1:100)]) - 9) < 0.5)
+x <- time_loop(40, 0.5, 0.1, 3000)
+check("bound for getting free", loop_bound(40, 0.5, 0.1) < 1e-7 && !x$free)
+
 cat("9.1 Procrastinator\n")
 for (e in c(0.7, 2)) {
   p <- paths_of(function() procr_path(e, 1.5, 60))

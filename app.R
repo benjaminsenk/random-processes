@@ -440,6 +440,42 @@ chapter("8 New processes", "8.23 Hungry fish",
        largest = num("Size of the largest", 1, 50, 10, 1)),
   function(v) fish_draw(v$n, v$largest, n_sim = 2000))
 
+chapter("8 New processes", "8.24 Volleyball",
+  list(a = num("Team A wins on its own serve", 0.05, 0.95, 0.35, 0.05),
+       b = num("Team B wins on its own serve", 0.05, 0.95, 0.35, 0.05),
+       n_sets = num("Sets drawn", 1, 30, 8, 1)),
+  function(v) volley_draw(v$a, v$b, v$n_sets, n_sim = 500))
+
+chapter("8 New processes", "8.25 Fire, water, grass",
+  list(fire = num("Fire", 1, 30, 20, 1),
+       water = num("Water", 1, 30, 20, 1),
+       grass = num("Grass", 1, 30, 20, 1)),
+  function(v) types_draw(v$fire, v$water, v$grass, n_sim = 60))
+
+chapter("8 New processes", "8.26 Ljubljana dragon",
+  list(n = num("Folds", 1, 14, 11, 1),
+       wrong = num("Mistakes", 0, 0.5, 0.02, 0.01)),
+  function(v) dragon_draw(v$n, v$wrong, n_sim = 100))
+
+chapter("8 New processes", "8.27 River of seven names",
+  list(width = num("Width of the map", 20, 160, 80, 10),
+       rows = num("Way to the sea", 30, 300, 150, 10),
+       sink = num("Sinks", 0, 0.5, 0.05, 0.01),
+       rise = num("Comes up", 0.01, 0.5, 0.1, 0.01)),
+  function(v) rivers_draw(v$width, v$rows, v$sink, v$rise, n_sim = 5))
+
+chapter("8 New processes", "8.28 Shonen hero",
+  list(worse = num("Next villain: times as strong", 1.1, 5, 1.5, 0.1),
+       training = num("Training: times as strong", 1.1, 5, 2, 0.1),
+       episodes = num("Episodes", 10, 300, 60, 10)),
+  function(v) hero_draw(v$worse, v$training, v$episodes, n_sim = 50))
+
+chapter("8 New processes", "8.29 Time loop",
+  list(n = num("Dangers in a day", 1, 40, 25, 1),
+       q = num("An unknown danger kills", 0.1, 0.9, 0.5, 0.1),
+       forget = num("Forget each night", 0.01, 0.3, 0.05, 0.01)),
+  function(v) loop_draw(v$n, v$q, v$forget, n_sim = 50))
+
 chapter("9 Bizarre processes", "9.1 Procrastinator",
   list(eagerness = num("Eagerness", 0.2, 5, 1, 0.2),
        delay = num("Mean postponement", 0.5, 3, 1, 0.5),

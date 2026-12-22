@@ -2,9 +2,9 @@
 
 ### ▶ [Open the interactive website](https://benjaminsenk.github.io/random-processes/)
 
-Play with thirty invented random processes in your browser: move the sliders and watch what happens.
+Play with thirty-six invented random processes in your browser: move the sliders and watch what happens.
 
-Simulations of random processes in R, with one chapter for each process. There are 72 so far, in 9 families. A chapter explains the process, simulates it, and compares the simulation with the theory.
+Simulations of random processes in R, with one chapter for each process. There are 78 so far, in 9 families. A chapter explains the process, simulates it, and compares the simulation with the theory.
 
 ## Chapters
 
@@ -83,6 +83,12 @@ Simulations of random processes in R, with one chapter for each process. There a
 | 8.21 | [Worn-out Galton board](8-new-processes/8.21-worn-board) | ★★☆ | discrete | each ball is perfectly random, all together are not |
 | 8.22 | [Earworm](8-new-processes/8.22-earworm) | ★★☆ | discrete | a tune that learns its habits, or did it always have them? |
 | 8.23 | [Hungry fish](8-new-processes/8.23-hungry-fish) | ★☆☆ | discrete | in a pond where fish eat fish, who is left? |
+| 8.24 | [Volleyball](8-new-processes/8.24-volleyball) | ★★☆ | discrete | at 24:24, the worst serve in the world still wins a third of the sets |
+| 8.25 | [Fire, water, grass](8-new-processes/8.25-three-types) | ★★☆ | discrete | three types of creatures, and it is good to be few |
+| 8.26 | [Ljubljana dragon](8-new-processes/8.26-ljubljana-dragon) | ★★☆ | 2D | a dragon of folded paper, and mistakes that do not matter |
+| 8.27 | [River of seven names](8-new-processes/8.27-seven-names) | ★★☆ | 2D | rivers that hide under the ground, change their names, and meet all the same |
+| 8.28 | [Shonen hero](8-new-processes/8.28-shonen-hero) | ★☆☆ | discrete | why every villain is stronger than the last, and nothing ever changes |
+| 8.29 | [Time loop](8-new-processes/8.29-time-loop) | ★★☆ | discrete | you live the same day again and again, and you forget |
 | **9** | **[Bizarre processes](9-bizarre-processes)** | | | **Strange rules, strange behaviour** |
 | 9.1 | [Procrastinator](9-bizarre-processes/9.1-procrastinator) | ★★☆ | continuous | works only under pressure, and then moves the deadline |
 | 9.2 | [Time traveller](9-bizarre-processes/9.2-time-traveller) | ★★☆ | discrete, more or less | a random walk that goes back and changes its own past |
@@ -139,6 +145,9 @@ flowchart LR
     DI[8.20 Drunk die]
     WB[8.21 Worn-out Galton board]
     EA[8.22 Earworm]
+    VB[8.24 Volleyball]
+    DR[8.26 Ljubljana dragon]
+    SN[8.27 River of seven names]
   end
   subgraph S9 [9 Bizarre]
     GA[9.5 Galaxy]
@@ -168,6 +177,9 @@ flowchart LR
   B -->|energy of an orbit| PL
   B -->|chased by Achilles| ZE
   W -->|with a die| DI
+  W -->|the winner serves| VB
+  W -->|folded from paper| DR
+  W -->|rivers that join| SN
   PU -->|an urn at each peg| WB
   PU -->|an urn for each note| EA
 ```

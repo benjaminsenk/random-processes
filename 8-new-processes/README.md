@@ -27,5 +27,11 @@ Processes made for this repository: some change a parameter of a known process i
 | 8.21 | [Worn-out Galton board](8.21-worn-board) | ★★☆ | each ball is perfectly random, all together are not |
 | 8.22 | [Earworm](8.22-earworm) | ★★☆ | a tune that learns its habits, or did it always have them? |
 | 8.23 | [Hungry fish](8.23-hungry-fish) | ★☆☆ | in a pond where fish eat fish, who is left? |
+| 8.24 | [Volleyball](8.24-volleyball) | ★★☆ | at 24:24, the worst serve in the world still wins a third of the sets |
+| 8.25 | [Fire, water, grass](8.25-three-types) | ★★☆ | three types of creatures, and it is good to be few |
+| 8.26 | [Ljubljana dragon](8.26-ljubljana-dragon) | ★★☆ | a dragon of folded paper, and mistakes that do not matter |
+| 8.27 | [River of seven names](8.27-seven-names) | ★★☆ | rivers that hide under the ground, change their names, and meet all the same |
+| 8.28 | [Shonen hero](8.28-shonen-hero) | ★☆☆ | why every villain is stronger than the last, and nothing ever changes |
+| 8.29 | [Time loop](8.29-time-loop) | ★★☆ | you live the same day again and again, and you forget |
 
 [← All chapters](../README.md)
